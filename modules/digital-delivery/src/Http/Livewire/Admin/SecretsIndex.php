@@ -27,6 +27,8 @@ final class SecretsIndex extends Component
 
     public string $assign_value = '';
 
+    public string $deliverySearch = '';
+
     public function mount(): void
     {
         $this->authorize('digital_delivery.view');
@@ -145,6 +147,12 @@ final class SecretsIndex extends Component
             'products' => $products,
             'counts' => $counts,
             'deliveries' => DigitalSecretDelivery::query()
+                ->when(trim($this->deliverySearch) !== '', function ($query): void {
+                    $term = '%'.trim($this->deliverySearch).'%';
+                    $query->where(static fn ($deliveries) => $deliveries
+                        ->whereHas('product', static fn ($product) => $product->where('name', 'like', $term))
+                        ->orWhereHas('order', static fn ($order) => $order->where('number', 'like', $term)));
+                })
                 ->with(['product', 'order'])
                 ->orderByDesc('id')
                 ->limit(50)

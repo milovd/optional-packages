@@ -1,5 +1,11 @@
 <div class="admin-page ag-list-page c-events c-events--index">
-    <x-ag.page-header :heading="__('events::admin.title')" :lede="__('events::admin.lede')" />
+    <x-ag.page-header :heading="__('events::admin.title')" :lede="__('events::admin.lede')">
+        @can('events.manage')
+            <x-slot:actions>
+                <a class="ag-btn ag-btn--primary" href="#event-create-heading">{{ __('events::admin.create') }}</a>
+            </x-slot:actions>
+        @endcan
+    </x-ag.page-header>
     @includeIf('events::admin.partials.tabs', ['activeTab' => 'events'])
 
     @if (session('status'))
@@ -34,10 +40,22 @@
         </section>
     @endcan
 
+    <x-ag.table-toolbar filters>
+        <div class="ag-toolbar__filters">
+            <div class="ag-field ag-field--inline">
+                <label class="visually-hidden" for="events-list-search">{{ __('common.search_list', ['list' => __('events::admin.title')]) }}</label>
+                <input id="events-list-search" class="ag-input ag-input--search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('common.search_list', ['list' => __('events::admin.title')]) }}">
+            </div>
+        </div>
+    </x-ag.table-toolbar>
+
     @if ($events->isEmpty())
-        <x-ag.empty :title="__('events::admin.empty')">
-            <x-slot:icon><x-ag.icon name="calendar" :size="24" /></x-slot:icon>
-        </x-ag.empty>
+        <div class="ag-empty" role="status">
+            <p class="ag-empty__title">{{ $search !== '' ? __('common.no_matching_results') : __('events::admin.empty') }}</p>
+            @if ($search !== '')
+                <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('search', '')">{{ __('common.clear_search') }}</button></p>
+            @endif
+        </div>
     @else
         <div class="ag-table-wrap c-events__table-wrap" role="region" aria-label="{{ __('events::admin.title') }}" tabindex="0">
             <table class="ag-table c-events__table">
@@ -45,6 +63,7 @@
                     <th scope="col">{{ __('events::admin.name') }}</th>
                     <th scope="col">{{ __('common.status') }}</th>
                     <th scope="col">{{ __('events::admin.performances') }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ __('common.actions') }}</span></th>
                 </tr></thead>
                 <tbody>
                     @foreach ($events as $event)
@@ -59,6 +78,13 @@
                                 <x-ag.badge :variant="match ($event->status->value) { 'published' => 'success', 'draft' => 'warning', default => 'muted' }">{{ __('events::admin.status.'.$event->status->value) }}</x-ag.badge>
                             </td>
                             <td class="c-events__detail" data-label="{{ __('events::admin.performances') }}">{{ $event->performances_count }}</td>
+                            <td class="ag-table__actions" data-label="{{ __('common.actions') }}">
+                                <x-ag.row-actions>
+                                    <a class="ag-icon-btn" href="{{ route('admin.events.show', $event) }}" title="{{ __('common.view') }}" aria-label="{{ __('common.view') }} {{ $event->name }}">
+                                        <x-ag.icon name="eye" :size="16" />
+                                    </a>
+                                </x-ag.row-actions>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

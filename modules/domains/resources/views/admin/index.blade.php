@@ -1,4 +1,4 @@
-<div class="admin-page">
+<div class="admin-page ag-list-page">
     <x-ag.page-header :heading="__('domains::admin.title')" :lede="__('domains::admin.lede')" />
 
     @if (session('status'))
@@ -8,18 +8,27 @@
         <p class="ag-alert ag-alert--danger" role="alert">{{ session('error') }}</p>
     @endif
 
-    <div class="ag-toolbar ag-u-mb-4">
-        <label class="sr-only" for="domain-status">{{ __('domains::admin.filter_status') }}</label>
-        <select id="domain-status" class="ag-select" wire:model.live="status">
-            <option value="">{{ __('domains::admin.all_statuses') }}</option>
-            @foreach (['pending', 'checking', 'registering', 'active', 'renewal_due', 'transfer_pending', 'expired', 'failed', 'cancelled'] as $status)
-                <option value="{{ $status }}">{{ __('domains::admin.status.'.$status) }}</option>
-            @endforeach
-        </select>
-    </div>
+    <x-ag.table-toolbar filters>
+        <div class="ag-toolbar__filters">
+            <div class="ag-field ag-field--inline">
+                <label class="visually-hidden" for="domain-status">{{ __('domains::admin.filter_status') }}</label>
+                <select id="domain-status" class="ag-select" wire:model.live="status">
+                    <option value="">{{ __('domains::admin.all_statuses') }}</option>
+                    @foreach (['pending', 'checking', 'registering', 'active', 'renewal_due', 'transfer_pending', 'expired', 'failed', 'cancelled'] as $statusOption)
+                        <option value="{{ $statusOption }}">{{ __('domains::admin.status.'.$statusOption) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+    </x-ag.table-toolbar>
 
     @if ($registrations->isEmpty())
-        <p class="ag-muted">{{ __('domains::admin.empty') }}</p>
+        <div class="ag-empty" role="status">
+            <p class="ag-empty__title">{{ $status !== '' ? __('domains::admin.filtered_empty') : __('domains::admin.empty') }}</p>
+            @if ($status !== '')
+                <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('status', '')">{{ __('domains::admin.clear_filter') }}</button></p>
+            @endif
+        </div>
     @else
         <div class="ag-table-wrap ag-table-wrap--mobile-cards" role="region" aria-label="{{ __('domains::admin.title') }}" tabindex="0">
             <table class="ag-table ag-table--mobile-cards">
@@ -78,23 +87,23 @@
                             </td>
                             @if ($canManage)
                                 <td class="ag-table__actions" data-label="{{ __('domains::admin.actions') }}">
-                                    <div class="ag-toolbar">
+                                    <x-ag.row-actions>
                                         @if (in_array($registration->status->value, ['pending', 'failed'], true) && $registration->domain_name)
-                                            <button type="button" class="ag-btn ag-btn--secondary ag-btn--sm" wire:click="register({{ $registration->id }})" wire:confirm="{{ $registerConfirmation }}" wire:loading.attr="disabled" wire:target="register({{ $registration->id }})">
-                                                {{ __('domains::admin.register') }}
+                                            <button type="button" class="ag-icon-btn" title="{{ __('domains::admin.register') }}" aria-label="{{ __('domains::admin.register') }} {{ $registration->domain_name }}" wire:click="register({{ $registration->id }})" wire:confirm="{{ $registerConfirmation }}" wire:loading.attr="disabled" wire:target="register({{ $registration->id }})">
+                                                <x-ag.icon name="globe" :size="16" />
                                             </button>
                                         @endif
                                         @if (in_array($registration->status->value, ['active', 'renewal_due'], true))
-                                            <button type="button" class="ag-btn ag-btn--secondary ag-btn--sm" wire:click="renew({{ $registration->id }})" wire:confirm="{{ $renewConfirmation }}" wire:loading.attr="disabled" wire:target="renew({{ $registration->id }})">
-                                                {{ __('domains::admin.renew') }}
+                                            <button type="button" class="ag-icon-btn" title="{{ __('domains::admin.renew') }}" aria-label="{{ __('domains::admin.renew') }} {{ $registration->domain_name }}" wire:click="renew({{ $registration->id }})" wire:confirm="{{ $renewConfirmation }}" wire:loading.attr="disabled" wire:target="renew({{ $registration->id }})">
+                                                <x-ag.icon name="refresh-cw" :size="16" />
                                             </button>
                                         @endif
                                         @if ($registration->dns_provider_key && ! $hasDnsZone)
-                                            <button type="button" class="ag-btn ag-btn--secondary ag-btn--sm" wire:click="ensureDnsZone({{ $registration->id }})" wire:loading.attr="disabled" wire:target="ensureDnsZone({{ $registration->id }})">
-                                                {{ __('domains::admin.ensure_dns_zone') }}
+                                            <button type="button" class="ag-icon-btn" title="{{ __('domains::admin.ensure_dns_zone') }}" aria-label="{{ __('domains::admin.ensure_dns_zone') }} {{ $registration->domain_name }}" wire:click="ensureDnsZone({{ $registration->id }})" wire:loading.attr="disabled" wire:target="ensureDnsZone({{ $registration->id }})">
+                                                <x-ag.icon name="database" :size="16" />
                                             </button>
                                         @endif
-                                    </div>
+                                    </x-ag.row-actions>
                                 </td>
                             @endif
                         </tr>

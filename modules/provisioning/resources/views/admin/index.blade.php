@@ -30,7 +30,10 @@
 
     @if ($instances->isEmpty())
         <div class="ag-empty" role="status">
-            <p class="ag-empty__title">{{ __('provisioning::admin.empty') }}</p>
+            <p class="ag-empty__title">{{ $status !== '' ? __('common.no_matching_filter') : __('provisioning::admin.empty') }}</p>
+            @if ($status !== '')
+                <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('status', '')">{{ __('common.clear_filter') }}</button></p>
+            @endif
         </div>
     @else
         <div class="ag-table-wrap ag-table-wrap--mobile-cards" role="region" aria-label="{{ __('provisioning::admin.title') }}" tabindex="0" wire:loading.class="is-loading" wire:target="status">

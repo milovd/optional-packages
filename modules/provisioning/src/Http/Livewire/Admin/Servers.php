@@ -26,6 +26,8 @@ final class Servers extends Component
 
     public bool $isActive = true;
 
+    public bool $showForm = false;
+
     public function mount(): void
     {
         $this->authorize('provisioning.manage');
@@ -39,6 +41,14 @@ final class Servers extends Component
         $this->isActive = true;
         $this->providerKey = (string) (array_key_first($this->providers()) ?? '');
         $this->initializeDefaults();
+        $this->showForm = true;
+    }
+
+    public function cancel(): void
+    {
+        $this->create();
+        $this->resetValidation();
+        $this->showForm = false;
     }
 
     public function edit(int $id): void
@@ -48,6 +58,7 @@ final class Servers extends Component
         $this->name = $server->name;
         $this->providerKey = $server->provider_key;
         $this->isActive = $server->is_active;
+        $this->showForm = true;
         $this->settings = [];
         foreach ($this->settingDefinitions() as $definition) {
             $this->settings[$definition->key] = $definition->secret

@@ -32,6 +32,8 @@ final class AssetsIndex extends Component
 
     public string $download_limit = '';
 
+    public string $search = '';
+
     /** @var TemporaryUploadedFile|null */
     public $file = null;
 
@@ -115,7 +117,14 @@ final class AssetsIndex extends Component
         $this->authorize('digital.view');
 
         return view('digital::admin.assets-index', [
-            'assets' => DigitalAsset::query()->with('product')->orderByDesc('id')->get(),
+            'assets' => DigitalAsset::query()->with('product')
+                ->when(trim($this->search) !== '', function ($query): void {
+                    $term = '%'.trim($this->search).'%';
+                    $query->where(static fn ($assets) => $assets->where('label', 'like', $term)
+                        ->orWhere('filename', 'like', $term)
+                        ->orWhereHas('product', static fn ($product) => $product->where('name', 'like', $term)));
+                })
+                ->orderByDesc('id')->get(),
             'products' => Product::query()
                 ->whereHas('capabilities', static fn ($q) => $q->where('capability', 'digital'))
                 ->orderBy('name')

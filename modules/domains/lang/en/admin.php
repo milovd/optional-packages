@@ -4,6 +4,8 @@ return [
     'title' => 'Domain',
     'lede' => 'Manage registrations, renewals and DNS records in one domain workspace.',
     'empty' => 'No domain registrations found.',
+    'filtered_empty' => 'No domain registrations match this status.',
+    'clear_filter' => 'Clear status filter',
     'filter_status' => 'Filter by status',
     'all_statuses' => 'All statuses',
     'number' => 'Number',

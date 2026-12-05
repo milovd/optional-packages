@@ -4,6 +4,8 @@ return [
     'title' => 'Domein',
     'lede' => 'Beheer registraties, renewals en DNS-records vanuit één domeinwerkruimte.',
     'empty' => 'Geen domeinregistraties gevonden.',
+    'filtered_empty' => 'Geen domeinregistraties met deze status.',
+    'clear_filter' => 'Statusfilter wissen',
     'filter_status' => 'Filter op status',
     'all_statuses' => 'Alle statussen',
     'number' => 'Nummer',

@@ -2,24 +2,22 @@
     <x-ag.page-header :heading="__('events::admin.checkin_title')" :lede="__('events::admin.checkin_lede')" />
     @includeIf('events::admin.partials.tabs', ['activeTab' => 'check-in'])
 
-    <section class="ag-card c-events__section c-events__scan" aria-labelledby="event-checkin-heading">
+    <form class="ag-card c-events__section c-events__scan" aria-labelledby="event-checkin-heading" wire:submit="submit">
         <header class="ag-card__header c-events__heading">
             <x-ag.icon-tile name="ticket" tone="blue" :size="20" />
             <h2 id="event-checkin-heading" class="ag-card__title">{{ __('events::admin.checkin_title') }}</h2>
         </header>
-        <div class="ag-card__content">
-            <form class="ag-form c-events__form" wire:submit="submit">
-                <div class="ag-field">
-                    <label class="ag-field__label" for="ticket-code">{{ __('events::admin.code') }}</label>
-                    <input id="ticket-code" class="ag-input" autocomplete="off" wire:model="code">
-                    @error('code') <p class="ag-field__error">{{ $message }}</p> @enderror
-                </div>
-                <div class="c-events__actions">
-                    <button class="ag-btn ag-btn--primary" type="submit">{{ __('events::admin.checkin') }}</button>
-                </div>
-            </form>
+        <div class="ag-card__content c-events__scan-body">
+            <div class="ag-field">
+                <label class="ag-field__label" for="ticket-code">{{ __('events::admin.code') }}</label>
+                <input id="ticket-code" class="ag-input c-events__scan-input" autocomplete="off" wire:model="code">
+                @error('code') <p class="ag-field__error" role="alert">{{ $message }}</p> @enderror
+            </div>
         </div>
-    </section>
+        <footer class="ag-card__footer c-events__scan-footer">
+            <button class="ag-btn ag-btn--primary" type="submit" wire:loading.attr="disabled" wire:target="submit">{{ __('events::admin.checkin') }}</button>
+        </footer>
+    </form>
 
     @if ($ticket)
         <p class="ag-alert {{ $already ? 'ag-alert--warning' : 'ag-alert--success' }}" role="status">

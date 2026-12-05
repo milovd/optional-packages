@@ -21,6 +21,13 @@ final class EventsIndex extends Component
 
     public string $venue = '';
 
+    public string $search = '';
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function mount(): void
     {
         $this->authorize('events.view');
@@ -49,7 +56,12 @@ final class EventsIndex extends Component
         $this->authorize('events.view');
 
         return view('events::admin.index', [
-            'events' => Event::query()->withCount('performances')->latest('id')->paginate(20),
+            'events' => Event::query()->withCount('performances')
+                ->when(trim($this->search) !== '', function ($query): void {
+                    $term = '%'.trim($this->search).'%';
+                    $query->where(static fn ($events) => $events->where('name', 'like', $term)->orWhere('venue', 'like', $term));
+                })
+                ->latest('id')->paginate(20),
         ])->layout('layouts.admin', [
             'title' => __('events::admin.title'),
             'navigation' => $admin->navigationItems(),
