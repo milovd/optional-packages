@@ -1,11 +1,9 @@
-# Proxmox VE package photograph
+# Proxmox VE package artwork
 
-`logo.png` is a real photograph illustrating hosting infrastructure. It does not document Proxmox VE infrastructure or imply endorsement by the provider, photographer or venue.
+`logo.png` is original Agovena artwork made for the Proxmox VE extension: a 1024 x 576 (16:9) cover with a calm gradient, a line icon, the package name and its type, drawn from scratch for the Admin package cards and marketplace listings.
 
-- Title and source file: File:Virginia Tech - data center.jpg
-- Photographer or credited creator: Christopher Bowns
-- Attribution and file source: https://commons.wikimedia.org/wiki/File:Virginia_Tech_-_data_center.jpg
-- Image license or public-domain dedication: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/
-- Changes: cropped to a 4:5 portrait and resized to a 320 x 400 PNG for the Admin package card.
+- Creator: Agovena contributors
+- License: MIT, the same license as this repository (see `LICENSE` at the repository root).
+- Third-party material: none. The cover contains no third-party logo files, photographs or copied trademark artwork.
 
-This photograph is not covered by the repository's MIT software license. Retain this credit, the file and license links, and the modification notice when redistributing or further modifying it. The image license does not grant any trademark, privacy or endorsement rights.
+The gradient only echoes the public brand colors of the provider to help recognition. Proxmox VE and related names are trademarks of their respective owners, used solely to identify the integration; this does not imply endorsement.

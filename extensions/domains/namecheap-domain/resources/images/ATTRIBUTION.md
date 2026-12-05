@@ -1,11 +1,9 @@
-# Namecheap Domains package photograph
+# Namecheap Domains package artwork
 
-`logo.png` is a real photograph. Network cabling illustrates domain and DNS infrastructure, not Namecheap infrastructure. It does not imply endorsement by the provider, photographer, subject or venue.
+`logo.png` is original Agovena artwork made for the Namecheap Domains extension: a 1024 x 576 (16:9) cover with a calm gradient, a line icon, the package name and its type, drawn from scratch for the Admin package cards and marketplace listings.
 
-- Title and source file: File:Under Floor Cable Runs Rack.jpg
-- Photographer or credited creator: Robert.Harker
-- Attribution and file source: https://commons.wikimedia.org/wiki/File:Under_Floor_Cable_Runs_Rack.jpg
-- Image license: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
-- Changes: cropped to a 4:5 portrait and resized to a 320 x 400 PNG for the Admin package card.
+- Creator: Agovena contributors
+- License: MIT, the same license as this repository (see `LICENSE` at the repository root).
+- Third-party material: none. The cover contains no third-party logo files, photographs or copied trademark artwork.
 
-This photograph is not covered by the repository's MIT software license. Retain this credit, the file and license links, and the modification notice when redistributing or further modifying it. The image license does not grant any trademark, privacy or endorsement rights.
+The gradient only echoes the public brand colors of the provider to help recognition. Namecheap Domains and related names are trademarks of their respective owners, used solely to identify the integration; this does not imply endorsement.

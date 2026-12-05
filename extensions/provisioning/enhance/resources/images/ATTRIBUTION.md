@@ -1,11 +1,9 @@
-# Enhance package photograph
+# Enhance package artwork
 
-`logo.png` is a real photograph illustrating hosting infrastructure. It does not document Enhance infrastructure or imply endorsement by the provider, photographer or venue.
+`logo.png` is original Agovena artwork made for the Enhance extension: a 1024 x 576 (16:9) cover with a calm gradient, a line icon, the package name and its type, drawn from scratch for the Admin package cards and marketplace listings.
 
-- Title and source file: File:NOIRLab HQ Server Racks (6V6A0395-CC).jpg
-- Photographer or credited creator: NOIRLab/NSF/AURA/T. Slovinský
-- Attribution and file source: https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0395-CC).jpg
-- Image license or public-domain dedication: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-- Changes: cropped to a 4:5 portrait and resized to a 320 x 400 PNG for the Admin package card.
+- Creator: Agovena contributors
+- License: MIT, the same license as this repository (see `LICENSE` at the repository root).
+- Third-party material: none. The cover contains no third-party logo files, photographs or copied trademark artwork.
 
-This photograph is not covered by the repository's MIT software license. Retain this credit, the file and license links, and the modification notice when redistributing or further modifying it. The image license does not grant any trademark, privacy or endorsement rights.
+The gradient only echoes the public brand colors of the provider to help recognition. Enhance and related names are trademarks of their respective owners, used solely to identify the integration; this does not imply endorsement.

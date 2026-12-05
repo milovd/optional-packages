@@ -1,11 +1,7 @@
-# Downloads package photograph
+# Downloads package artwork
 
-`logo.png` is a real photograph. A laptop illustrates file access and downloads, not delivery of credentials or license secrets. It does not imply endorsement by the provider, photographer, subject or venue.
+`logo.png` is original Agovena artwork made for the Downloads module: a 1024 x 576 (16:9) cover with a calm gradient, a line icon, the package name and its type, drawn from scratch for the Admin package cards and marketplace listings.
 
-- Title and source file: File:Aerial view of woman using computer laptop and a smartphone on wooden table (40640189245).jpg
-- Photographer or credited creator: Rawpixel Ltd
-- Attribution and file source: https://commons.wikimedia.org/wiki/File:Aerial_view_of_woman_using_computer_laptop_and_a_smartphone_on_wooden_table_(40640189245).jpg
-- Image license: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
-- Changes: cropped to a 4:5 portrait and resized to a 320 x 400 PNG for the Admin package card.
-
-This photograph is not covered by the repository's MIT software license. Retain this credit, the file and license links, and the modification notice when redistributing or further modifying it. The image license does not grant any trademark, privacy or endorsement rights.
+- Creator: Agovena contributors
+- License: MIT, the same license as this repository (see `LICENSE` at the repository root).
+- Third-party material: none. The cover contains no third-party logo files, photographs or copied trademark artwork.
