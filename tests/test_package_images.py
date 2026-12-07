@@ -28,7 +28,7 @@ IMAGE_PACKAGES = {
     "extensions/provisioning/enhance": ("enhance", "1.0.2"),
     "extensions/provisioning/plesk": ("plesk", "1.0.2"),
     "extensions/provisioning/proxmox": ("proxmox", "1.0.2"),
-    "extensions/provisioning/pterodactyl": ("pterodactyl", "1.0.3"),
+    "extensions/provisioning/pterodactyl": ("pterodactyl", "1.1.0"),
     "extensions/provisioning/virtfusion": ("virtfusion", "1.0.2"),
     "extensions/provisioning/virtualizor": ("virtualizor", "1.0.2"),
 }

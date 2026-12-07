@@ -8,18 +8,33 @@ use App\Agovena\Extensions\ExtensionSettingsRepository;
 use App\Agovena\Security\OutboundHttpUrlValidator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 final class HttpPterodactylApi implements PterodactylApi
 {
+    public const PANEL_VERSION_AUTO = 'auto';
+
+    public const PANEL_VERSION_V1 = 'v1';
+
+    public const PANEL_VERSION_V2 = 'v2';
+
+    private const ACCEPT_V1 = 'application/vnd.pterodactyl.v1+json';
+
+    private const ACCEPT_JSON = 'application/json';
+
+    private const DETECTED_VERSION_TTL_SECONDS = 300;
+
     /** @param array<string, mixed> $connection */
     private readonly ExtensionSettingsRepository $settings;
 
     private readonly OutboundHttpUrlValidator $urlValidator;
 
     private readonly ?array $connection;
+
+    private ?string $detectedVersion = null;
 
     /** @param array<string, mixed>|OutboundHttpUrlValidator $urlValidatorOrConnection */
     public function __construct(
@@ -49,8 +64,16 @@ final class HttpPterodactylApi implements PterodactylApi
         return $this->applicationCollection('/api/application/locations');
     }
 
+    /**
+     * Panel 2.0 removed nests from the Application API and groups eggs with
+     * tags instead, so on 2.0 the "nest" rows are tags.
+     */
     public function getNests(): array
     {
+        if ($this->panelVersion() === self::PANEL_VERSION_V2) {
+            return $this->applicationCollection('/api/application/tags');
+        }
+
         return $this->applicationCollection('/api/application/nests');
     }
 
@@ -60,18 +83,29 @@ final class HttpPterodactylApi implements PterodactylApi
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_egg');
         }
 
+        if ($this->panelVersion() === self::PANEL_VERSION_V2) {
+            $tag = $this->resolveTag($nestId);
+
+            return $this->applicationCollection('/api/application/eggs', [
+                'filter' => ['tag' => $tag['slug']],
+            ]);
+        }
+
         return $this->applicationCollection('/api/application/nests/'.$nestId.'/eggs');
     }
 
-    /** @return list<array<string, mixed>> */
-    private function applicationCollection(string $path): array
+    /**
+     * @param  array<string, mixed>  $query
+     * @return list<array<string, mixed>>
+     */
+    private function applicationCollection(string $path, array $query = []): array
     {
         $items = [];
         $page = 1;
         $totalPages = 1;
 
         do {
-            $payload = $this->application('GET', $path, ['per_page' => 100, 'page' => $page]);
+            $payload = $this->application('GET', $path, $query + ['per_page' => 100, 'page' => $page]);
             $data = $payload['data'] ?? null;
             $pagination = $payload['meta']['pagination'] ?? [];
             if (! is_array($data) || ! array_is_list($data) || ! is_array($pagination)) {
@@ -288,11 +322,14 @@ final class HttpPterodactylApi implements PterodactylApi
 
     public function findServerByExternalId(string $externalId): ?array
     {
+        // The 2.0 external id route documents no include parameter.
+        $query = $this->panelVersion() === self::PANEL_VERSION_V2
+            ? []
+            : ['include' => 'node,user,nest,egg,allocations'];
+
         try {
             return $this->unwrapServer(
-                $this->application('GET', '/api/application/servers/external/'.rawurlencode($externalId), [
-                    'include' => 'node,user,nest,egg,allocations',
-                ]),
+                $this->application('GET', '/api/application/servers/external/'.rawurlencode($externalId), $query),
             );
         } catch (PterodactylProviderException $exception) {
             if ($exception->status === 404) {
@@ -305,15 +342,24 @@ final class HttpPterodactylApi implements PterodactylApi
 
     public function getServer(int $serverId): array
     {
+        // Servers on 2.0 have no nest relationship to include.
+        $include = $this->panelVersion() === self::PANEL_VERSION_V2
+            ? 'node,user,egg,allocations'
+            : 'node,user,nest,egg,allocations';
+
         return $this->unwrapServer(
             $this->application('GET', '/api/application/servers/'.$serverId, [
-                'include' => 'node,user,nest,egg,allocations',
+                'include' => $include,
             ]),
         );
     }
 
     public function getEgg(int $nestId, int $eggId): array
     {
+        if ($this->panelVersion() === self::PANEL_VERSION_V2) {
+            return $this->getTaggedEgg($nestId, $eggId);
+        }
+
         $payload = $this->application('GET', '/api/application/nests/'.$nestId.'/eggs/'.$eggId, [
             'include' => 'variables',
         ]);
@@ -323,8 +369,107 @@ final class HttpPterodactylApi implements PterodactylApi
         return $attributes;
     }
 
+    /**
+     * The 1.x nested egg route proves the egg belongs to the nest. On 2.0 the
+     * egg is fetched directly, so tag membership is checked here instead.
+     *
+     * @return array<string, mixed>
+     */
+    private function getTaggedEgg(int $groupId, int $eggId): array
+    {
+        if ($groupId < 1 || $eggId < 1) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_egg');
+        }
+
+        $payload = $this->application('GET', '/api/application/eggs/'.$eggId, [
+            'include' => 'variables,tags',
+        ]);
+        $attributes = $this->unwrap($payload);
+        if ($this->positiveInteger($attributes['id'] ?? null) !== $eggId) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.malformed');
+        }
+        $relationships = $this->normalizeRelationships($payload);
+        $tags = $relationships['tags']['data'] ?? null;
+        if (! is_array($tags) || ! array_is_list($tags)) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.malformed');
+        }
+
+        $tagIds = [];
+        $legacyNestIds = [];
+        foreach ($tags as $tag) {
+            $tagAttributes = is_array($tag) ? ($tag['attributes'] ?? $tag) : null;
+            $tagId = is_array($tagAttributes) ? $this->positiveInteger($tagAttributes['id'] ?? null) : null;
+            if ($tagId === null) {
+                throw PterodactylProviderException::failed('pterodactyl::messages.errors.malformed');
+            }
+            $tagIds[] = $tagId;
+            $legacyNestId = $this->positiveInteger($tagAttributes['legacy_nest_id'] ?? null);
+            if ($legacyNestId !== null) {
+                $legacyNestIds[] = $legacyNestId;
+            }
+        }
+
+        $isMember = in_array($groupId, $tagIds, true)
+            || (in_array($groupId, $legacyNestIds, true) && $this->findTag($groupId) === null);
+        if (! $isMember) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_egg');
+        }
+
+        $attributes['relationships'] = $relationships;
+
+        return $attributes;
+    }
+
+    /**
+     * Resolves a stored group id to a 2.0 tag. A tag id wins; otherwise the id
+     * is treated as a 1.x nest id that the upgrade kept as legacy_nest_id.
+     *
+     * @return array{id: int, slug: string}
+     */
+    private function resolveTag(int $groupId): array
+    {
+        $tag = $this->findTag($groupId);
+        if ($tag === null) {
+            $matches = array_values(array_filter(
+                $this->applicationCollection('/api/application/tags'),
+                fn (array $candidate): bool => $this->positiveInteger($candidate['legacy_nest_id'] ?? null) === $groupId,
+            ));
+            if (count($matches) !== 1) {
+                throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_egg');
+            }
+            $tag = $matches[0];
+        }
+
+        $id = $this->positiveInteger($tag['id'] ?? null);
+        $slug = $tag['slug'] ?? null;
+        if ($id === null || ! is_string($slug) || trim($slug) === '') {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.malformed');
+        }
+
+        return ['id' => $id, 'slug' => trim($slug)];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function findTag(int $tagId): ?array
+    {
+        try {
+            return $this->unwrap($this->application('GET', '/api/application/tags/'.$tagId));
+        } catch (PterodactylProviderException $exception) {
+            if ($exception->status === 404) {
+                return null;
+            }
+
+            throw $exception;
+        }
+    }
+
     public function createServer(array $payload): array
     {
+        if ($this->panelVersion() === self::PANEL_VERSION_V2) {
+            // 2.0 derives the egg group from tags; the create request has no nest field.
+            unset($payload['nest']);
+        }
+
         return $this->unwrapServer(
             $this->application('POST', '/api/application/servers', body: $payload),
         );
@@ -380,7 +525,75 @@ final class HttpPterodactylApi implements PterodactylApi
      */
     private function application(string $method, string $path, array $query = [], ?array $body = null): array
     {
-        return $this->request($method, $path, $this->applicationKey(), $query, $body);
+        $accept = $this->panelVersion() === self::PANEL_VERSION_V2 ? self::ACCEPT_JSON : self::ACCEPT_V1;
+
+        return $this->request($method, $path, $this->applicationKey(), $query, $body, $accept);
+    }
+
+    /**
+     * Resolves the configured panel version. "auto" probes the Application API
+     * once: 1.x still routes /nests, 2.0 removed it (404) and routes /tags.
+     */
+    private function panelVersion(): string
+    {
+        $configured = strtolower(trim((string) $this->setting('panel_version', self::PANEL_VERSION_AUTO)));
+        if ($configured === '') {
+            $configured = self::PANEL_VERSION_AUTO;
+        }
+        if ($configured === self::PANEL_VERSION_V1 || $configured === self::PANEL_VERSION_V2) {
+            return $configured;
+        }
+        if ($configured !== self::PANEL_VERSION_AUTO) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_panel_version');
+        }
+
+        if ($this->detectedVersion !== null) {
+            return $this->detectedVersion;
+        }
+        if (app()->environment('demo')) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.provider_failed');
+        }
+
+        $cacheKey = 'pterodactyl:panel-version:'.hash('sha256', $this->baseUrl());
+        $cached = Cache::get($cacheKey);
+        if ($cached === self::PANEL_VERSION_V1 || $cached === self::PANEL_VERSION_V2) {
+            return $this->detectedVersion = $cached;
+        }
+
+        $version = $this->detectPanelVersion();
+        Cache::put($cacheKey, $version, self::DETECTED_VERSION_TTL_SECONDS);
+
+        return $this->detectedVersion = $version;
+    }
+
+    private function detectPanelVersion(): string
+    {
+        $key = $this->applicationKey();
+        // A missing route 404s before authentication, so 403 still proves the
+        // route exists (the key only lacks read access to that resource).
+        $nests = $this->send('GET', '/api/application/nests', $key, ['per_page' => 1], accept: self::ACCEPT_V1);
+        if ($nests->successful() || $nests->status() === 403) {
+            return self::PANEL_VERSION_V1;
+        }
+        $this->assertProbeStatus($nests);
+
+        $tags = $this->send('GET', '/api/application/tags', $key, ['per_page' => 1], accept: self::ACCEPT_JSON);
+        if ($tags->successful() || $tags->status() === 403) {
+            return self::PANEL_VERSION_V2;
+        }
+        $this->assertProbeStatus($tags);
+
+        throw PterodactylProviderException::failed('pterodactyl::messages.errors.unsupported_version');
+    }
+
+    private function assertProbeStatus(Response $response): void
+    {
+        if ($response->status() === 401) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.unauthorized', 401);
+        }
+        if ($response->status() !== 404) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.provider_failed', $response->status());
+        }
     }
 
     /**
@@ -394,7 +607,7 @@ final class HttpPterodactylApi implements PterodactylApi
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.power_unavailable');
         }
 
-        return $this->request($method, $path, $key, body: $body, accept: 'application/json');
+        return $this->request($method, $path, $key, body: $body, accept: self::ACCEPT_JSON);
     }
 
     /**
@@ -408,18 +621,28 @@ final class HttpPterodactylApi implements PterodactylApi
         string $token,
         array $query = [],
         ?array $body = null,
-        string $accept = 'application/vnd.pterodactyl.v1+json',
+        string $accept = self::ACCEPT_V1,
     ): array {
+        return $this->decode($this->send($method, $path, $token, $query, $body, $accept));
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>|null  $body
+     */
+    private function send(
+        string $method,
+        string $path,
+        string $token,
+        array $query = [],
+        ?array $body = null,
+        string $accept = self::ACCEPT_V1,
+    ): Response {
         if (app()->environment('demo')) {
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.provider_failed');
         }
 
-        try {
-            $baseUrl = $this->urlValidator->validate(PterodactylPanelUrl::normalize($this->panelUrl()));
-        } catch (ValidationException) {
-            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
-        }
-        $url = rtrim($baseUrl, '/').$path;
+        $url = $this->baseUrl().$path;
         $timeout = max(1, (int) $this->setting('timeout', 15));
         $verify = filter_var($this->setting('verify_tls', true), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if ($verify === null) {
@@ -455,7 +678,18 @@ final class HttpPterodactylApi implements PterodactylApi
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.unreachable');
         }
 
-        return $this->decode($response);
+        return $response;
+    }
+
+    private function baseUrl(): string
+    {
+        try {
+            $baseUrl = $this->urlValidator->validate(PterodactylPanelUrl::normalize($this->panelUrl()));
+        } catch (ValidationException) {
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
+        }
+
+        return rtrim($baseUrl, '/');
     }
 
     /**

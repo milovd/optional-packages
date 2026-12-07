@@ -1,9 +1,9 @@
 {
     "id": "pterodactyl",
     "name": "Pterodactyl",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "logo": "resources/images/logo.png",
-    "description": "Provisioning Extension for Pterodactyl panel servers.",
+    "description": "Provisioning Extension for Pterodactyl panel servers (Panel 1.x and 2.0).",
     "author": "Agovena",
     "category": "provisioning",
     "production_ready": true,
@@ -65,6 +65,15 @@
             "required": false,
             "default": "15",
             "help": "pterodactyl::messages.settings.timeout_help"
+        },
+        {
+            "key": "panel_version",
+            "label": "pterodactyl::messages.settings.panel_version",
+            "type": "string",
+            "secret": false,
+            "required": false,
+            "default": "auto",
+            "help": "pterodactyl::messages.settings.panel_version_help"
         }
     ]
 }

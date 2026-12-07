@@ -56,6 +56,7 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
             new ExtensionSettingDefinition('user_id', 'pterodactyl::messages.settings.user_id', required: true, help: 'pterodactyl::messages.settings.user_id_help'),
             new ExtensionSettingDefinition('verify_tls', 'pterodactyl::messages.settings.verify_tls', type: 'boolean', default: true, help: 'pterodactyl::messages.settings.verify_tls_help'),
             new ExtensionSettingDefinition('timeout', 'pterodactyl::messages.settings.timeout', default: '15', help: 'pterodactyl::messages.settings.timeout_help'),
+            new ExtensionSettingDefinition('panel_version', 'pterodactyl::messages.settings.panel_version', default: HttpPterodactylApi::PANEL_VERSION_AUTO, help: 'pterodactyl::messages.settings.panel_version_help'),
         ];
     }
 
@@ -69,6 +70,10 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
             PterodactylPanelUrl::normalize($settings['panel_url']);
             if ($this->positiveInteger($settings['user_id']) === null) {
                 return HealthResult::fail('pterodactyl::messages.errors.invalid_mapping');
+            }
+            $panelVersion = strtolower(trim((string) ($settings['panel_version'] ?? '')));
+            if (! in_array($panelVersion, ['', HttpPterodactylApi::PANEL_VERSION_AUTO, HttpPterodactylApi::PANEL_VERSION_V1, HttpPterodactylApi::PANEL_VERSION_V2], true)) {
+                return HealthResult::fail('pterodactyl::messages.errors.invalid_panel_version');
             }
             $this->api->withConnection($settings)->connectionTest();
 
@@ -724,10 +729,13 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
                     'backups' => $this->intSetting($settings, 'backups') ?? 0,
                 ],
             ]);
+            // Both the 1.x and 2.0 startup endpoints require the egg id.
             $api->updateStartup($mapping->server_id, [
+                'egg' => $eggId,
                 'image' => $dockerImage,
                 'startup' => $startup,
                 'environment' => $this->environment($settings, $egg),
+                'skip_scripts' => false,
             ]);
             $updatedServer = $api->getServer($mapping->server_id);
             if ($this->positiveInteger($updatedServer['allocation'] ?? null) !== $allocation) {
@@ -1071,17 +1079,20 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
         $expectedNest = $this->intSetting($settings, 'nest_id');
         $expectedEgg = $this->intSetting($settings, 'egg_id');
         $actualLocation = $this->serverLocationId($server);
-        $actualNest = $this->serverRelatedId($server, ['nest_id', 'nest']);
         $actualEgg = $this->serverRelatedId($server, ['egg_id', 'egg']);
+        // Panel 2.0 servers have no nest; getEgg() then proves tag membership instead.
+        $reportsNest = array_key_exists('nest_id', $server) || array_key_exists('nest', $server);
+        $actualNest = $reportsNest ? $this->serverRelatedId($server, ['nest_id', 'nest']) : null;
         if ($expectedLocation === null || $expectedNest === null || $expectedEgg === null
-            || $actualLocation === null || $actualNest === null || $actualEgg === null
+            || $actualLocation === null || $actualEgg === null
             || $actualLocation !== $expectedLocation
-            || $actualNest !== $expectedNest
+            || ($reportsNest && $actualNest !== $expectedNest)
             || $actualEgg !== $expectedEgg
         ) {
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.provider_failed');
         }
 
+        $egg = $reportsNest ? null : $api->getEgg($expectedNest, $expectedEgg);
         if (! $checkResources) {
             return;
         }
@@ -1106,7 +1117,7 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
         }
         $expectedDockerImage = $this->optionalString($settings, 'docker_image');
         $expectedStartup = $this->optionalString($settings, 'startup');
-        $egg = $api->getEgg($expectedNest, $expectedEgg);
+        $egg ??= $api->getEgg($expectedNest, $expectedEgg);
         $expectedDockerImage = $expectedDockerImage !== ''
             ? $expectedDockerImage
             : trim((string) ($egg['docker_image'] ?? ''));
