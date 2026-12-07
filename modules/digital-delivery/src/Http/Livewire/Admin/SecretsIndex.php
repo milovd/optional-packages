@@ -7,6 +7,7 @@ namespace Agovena\Modules\DigitalDelivery\Http\Livewire\Admin;
 use Agovena\Modules\DigitalDelivery\DigitalSecretFulfillmentService;
 use Agovena\Modules\DigitalDelivery\Models\DigitalSecretDelivery;
 use App\Agovena\Admin\AdminRegistrar;
+use App\Livewire\Concerns\RequiresRecentPassword;
 use App\Models\Product;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,7 @@ use Livewire\Component;
 final class SecretsIndex extends Component
 {
     use AuthorizesRequests;
+    use RequiresRecentPassword;
 
     public ?int $product_id = null;
 
@@ -122,6 +124,11 @@ final class SecretsIndex extends Component
     public function revoke(int $deliveryId, DigitalSecretFulfillmentService $secrets): void
     {
         $this->authorize('digital_delivery.manage');
+
+        if (! $this->requireRecentPassword('revoke', ['deliveryId' => $deliveryId])) {
+            return;
+        }
+
         $secrets->revoke(DigitalSecretDelivery::query()->findOrFail($deliveryId));
         session()->flash('status', __('digital-delivery::admin.revoked'));
     }

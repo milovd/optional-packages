@@ -5,23 +5,35 @@ declare(strict_types=1);
 namespace Agovena\Modules\DigitalDelivery\Http\Livewire\Admin;
 
 use Agovena\Modules\DigitalDelivery\Models\DigitalSecretDelivery;
+use App\Livewire\Concerns\RequiresRecentPassword;
 use App\Models\Customer;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 final class CustomerSecrets extends Component
 {
     use AuthorizesRequests;
+    use RequiresRecentPassword;
 
     public Customer $customer;
 
-    /** Only one secret is ever rendered in plaintext at a time, and only on request. */
+    /**
+     * Only one secret is ever rendered in plaintext at a time, and only on request.
+     * Locked, so only reveal() can choose it and the password gate cannot be skipped.
+     */
+    #[Locked]
     public ?int $revealedId = null;
 
     public function reveal(int $id): void
     {
         $this->authorize('digital_delivery.manage');
+
+        if (! $this->requireRecentPassword('reveal', ['id' => $id])) {
+            return;
+        }
+
         $this->revealedId = $id;
     }
 

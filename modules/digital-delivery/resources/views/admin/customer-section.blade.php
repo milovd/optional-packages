@@ -47,4 +47,6 @@
         </div>
         <p class="ag-muted">{{ __('digital-delivery::admin.reveal_hint') }}</p>
     @endif
+
+    @include('livewire.admin.partials.confirm-password-modal')
 </section>

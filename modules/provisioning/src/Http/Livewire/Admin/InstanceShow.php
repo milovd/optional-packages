@@ -65,6 +65,11 @@ final class InstanceShow extends Component
     public function retryProvisioning(ProvisioningOrchestrator $orchestrator): void
     {
         $this->authorize('provisioning.manage');
+
+        if (! $this->requireRecentPassword('retryProvisioning')) {
+            return;
+        }
+
         $this->instance = $orchestrator->provision($this->instance);
         session()->flash('status', __('provisioning::admin.provisioned'));
     }
@@ -83,6 +88,11 @@ final class InstanceShow extends Component
     public function activate(ProvisioningService $provisioning): void
     {
         $this->authorize('provisioning.manage');
+
+        if (! $this->requireRecentPassword('activate')) {
+            return;
+        }
+
         $this->instance = $provisioning->activate(
             $this->instance,
             $this->external_ref !== '' ? $this->external_ref : null,
@@ -93,6 +103,11 @@ final class InstanceShow extends Component
     public function suspend(ProvisioningOrchestrator $orchestrator, ProvisioningService $provisioning): void
     {
         $this->authorize('provisioning.manage');
+
+        if (! $this->requireRecentPassword('suspend')) {
+            return;
+        }
+
         try {
             $this->instance = $this->usesLifecycle()
                 ? $orchestrator->suspend($this->instance)
@@ -106,6 +121,11 @@ final class InstanceShow extends Component
     public function unsuspend(ProvisioningOrchestrator $orchestrator, ProvisioningService $provisioning): void
     {
         $this->authorize('provisioning.manage');
+
+        if (! $this->requireRecentPassword('unsuspend')) {
+            return;
+        }
+
         try {
             $this->instance = $this->usesLifecycle()
                 ? $orchestrator->unsuspend($this->instance)

@@ -9,6 +9,7 @@ use Agovena\Modules\Domains\DomainRegistrarRegistry;
 use Agovena\Modules\Domains\DomainService;
 use Agovena\Modules\Domains\Models\DomainRegistration;
 use App\Agovena\Admin\AdminRegistrar;
+use App\Livewire\Concerns\RequiresRecentPassword;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Component;
 use Throwable;
@@ -16,6 +17,7 @@ use Throwable;
 final class RegistrationsIndex extends Component
 {
     use AuthorizesRequests;
+    use RequiresRecentPassword;
 
     public string $status = '';
 
@@ -28,6 +30,10 @@ final class RegistrationsIndex extends Component
     {
         $this->authorize('domains.manage');
 
+        if (! $this->requireRecentPassword('register', ['registrationId' => $registrationId])) {
+            return;
+        }
+
         try {
             $domains->register(DomainRegistration::query()->findOrFail($registrationId));
             session()->flash('status', __('domains::admin.flash.registered'));
@@ -39,6 +45,10 @@ final class RegistrationsIndex extends Component
     public function renew(int $registrationId, DomainService $domains, int $years = 1): void
     {
         $this->authorize('domains.manage');
+
+        if (! $this->requireRecentPassword('renew', ['registrationId' => $registrationId, 'years' => $years])) {
+            return;
+        }
 
         try {
             $domains->renew(DomainRegistration::query()->findOrFail($registrationId), max(1, min(99, $years)));
