@@ -33,6 +33,8 @@
             <p class="ag-empty__title">{{ $status !== '' ? __('common.no_matching_filter') : __('provisioning::admin.empty') }}</p>
             @if ($status !== '')
                 <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('status', '')">{{ __('common.clear_filter') }}</button></p>
+            @elseif (\Illuminate\Support\Facades\Lang::has('provisioning::admin.empty_text'))
+                <p class="ag-empty__text">{{ __('provisioning::admin.empty_text') }}</p>
             @endif
         </div>
     @else
