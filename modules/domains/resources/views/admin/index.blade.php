@@ -27,6 +27,8 @@
             <p class="ag-empty__title">{{ $status !== '' ? __('domains::admin.filtered_empty') : __('domains::admin.empty') }}</p>
             @if ($status !== '')
                 <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('status', '')">{{ __('domains::admin.clear_filter') }}</button></p>
+            @elseif (\Illuminate\Support\Facades\Lang::has('domains::admin.empty_text'))
+                <p class="ag-empty__text">{{ __('domains::admin.empty_text') }}</p>
             @endif
         </div>
     @else
@@ -34,14 +36,14 @@
             <table class="ag-table ag-table--mobile-cards">
                 <thead>
                     <tr>
-                        <th>{{ __('domains::admin.number') }}</th>
-                        <th>{{ __('domains::admin.domain') }}</th>
-                        <th>{{ __('domains::admin.customer') }}</th>
-                        <th>{{ __('domains::admin.status_label') }}</th>
-                        <th>{{ __('domains::admin.registrar') }}</th>
-                        <th>{{ __('domains::admin.dns_provider') }}</th>
+                        <th scope="col">{{ __('domains::admin.number') }}</th>
+                        <th scope="col">{{ __('domains::admin.domain') }}</th>
+                        <th scope="col">{{ __('domains::admin.customer') }}</th>
+                        <th scope="col">{{ __('domains::admin.status_label') }}</th>
+                        <th scope="col">{{ __('domains::admin.registrar') }}</th>
+                        <th scope="col">{{ __('domains::admin.dns_provider') }}</th>
                         @if ($canManage)
-                            <th>{{ __('domains::admin.actions') }}</th>
+                            <th scope="col"><span class="visually-hidden">{{ __('domains::admin.actions') }}</span></th>
                         @endif
                     </tr>
                 </thead>
@@ -91,16 +93,19 @@
                                         @if (in_array($registration->status->value, ['pending', 'failed'], true) && $registration->domain_name)
                                             <button type="button" class="ag-icon-btn" title="{{ __('domains::admin.register') }}" aria-label="{{ __('domains::admin.register') }} {{ $registration->domain_name }}" wire:click="register({{ $registration->id }})" wire:confirm="{{ $registerConfirmation }}" wire:loading.attr="disabled" wire:target="register({{ $registration->id }})">
                                                 <x-ag.icon name="globe" :size="16" />
+                                                <span class="ag-table__action-label">{{ __('domains::admin.register') }}</span>
                                             </button>
                                         @endif
                                         @if (in_array($registration->status->value, ['active', 'renewal_due'], true))
                                             <button type="button" class="ag-icon-btn" title="{{ __('domains::admin.renew') }}" aria-label="{{ __('domains::admin.renew') }} {{ $registration->domain_name }}" wire:click="renew({{ $registration->id }})" wire:confirm="{{ $renewConfirmation }}" wire:loading.attr="disabled" wire:target="renew({{ $registration->id }})">
-                                                <x-ag.icon name="refresh-cw" :size="16" />
+                                                <x-ag.icon name="calendar" :size="16" />
+                                                <span class="ag-table__action-label">{{ __('domains::admin.renew') }}</span>
                                             </button>
                                         @endif
                                         @if ($registration->dns_provider_key && ! $hasDnsZone)
                                             <button type="button" class="ag-icon-btn" title="{{ __('domains::admin.ensure_dns_zone') }}" aria-label="{{ __('domains::admin.ensure_dns_zone') }} {{ $registration->domain_name }}" wire:click="ensureDnsZone({{ $registration->id }})" wire:loading.attr="disabled" wire:target="ensureDnsZone({{ $registration->id }})">
                                                 <x-ag.icon name="database" :size="16" />
+                                                <span class="ag-table__action-label">{{ __('domains::admin.ensure_dns_zone') }}</span>
                                             </button>
                                         @endif
                                     </x-ag.row-actions>

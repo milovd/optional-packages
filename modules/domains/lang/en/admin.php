@@ -4,6 +4,7 @@ return [
     'title' => 'Domain',
     'lede' => 'Manage registrations, renewals and DNS records in one domain workspace.',
     'empty' => 'No domain registrations found.',
+    'empty_text' => 'Registrations appear here after customers order a domain.',
     'filtered_empty' => 'No domain registrations match this status.',
     'clear_filter' => 'Clear status filter',
     'filter_status' => 'Filter by status',
@@ -24,7 +25,7 @@ return [
     'not_configured' => 'Not configured',
     'register' => 'Register',
     'register_confirm' => 'Register :domain with the registrar? This may incur charges.',
-    'renew' => 'Renew one year',
+    'renew' => 'Renew',
     'renew_confirm' => 'Renew :domain for one year with the registrar? This may incur charges.',
     'ensure_dns_zone' => 'Prepare DNS zone',
     'flash' => [

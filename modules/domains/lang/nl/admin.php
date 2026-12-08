@@ -4,6 +4,7 @@ return [
     'title' => 'Domein',
     'lede' => 'Beheer registraties, renewals en DNS-records vanuit één domeinwerkruimte.',
     'empty' => 'Geen domeinregistraties gevonden.',
+    'empty_text' => 'Registraties verschijnen hier zodra klanten een domein bestellen.',
     'filtered_empty' => 'Geen domeinregistraties met deze status.',
     'clear_filter' => 'Statusfilter wissen',
     'filter_status' => 'Filter op status',
@@ -24,7 +25,7 @@ return [
     'not_configured' => 'Niet ingesteld',
     'register' => 'Registreren',
     'register_confirm' => ':domain bij de registrar registreren? Dit kan kosten met zich meebrengen.',
-    'renew' => 'Een jaar verlengen',
+    'renew' => 'Verlengen',
     'renew_confirm' => ':domain bij de registrar met een jaar verlengen? Dit kan kosten met zich meebrengen.',
     'ensure_dns_zone' => 'DNS-zone voorbereiden',
     'flash' => [
