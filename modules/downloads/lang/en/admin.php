@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Digital assets',
+    'title' => 'Downloads',
     'lede' => 'Upload downloadable files for products with the digital capability.',
     'add' => 'Add asset',
     'label' => 'Label',
@@ -16,6 +16,7 @@ return [
     'deleted' => 'Digital asset deleted.',
     'delete_confirm' => 'Delete :name? Customers may lose access to this download. This cannot be undone.',
     'empty' => 'No digital assets yet.',
+    'empty_text' => 'Upload a file to let customers download it after payment.',
     'customer_heading' => 'Downloads',
     'customer_empty' => 'No download entitlements for this customer.',
 ];

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Sleutels & codes',
+    'title' => 'Digitale levering',
     'lede' => 'Beheer de voorraad sleutels, codes, licenties en inloggegevens die klanten na betaling ontvangen.',
     'add' => 'Codes toevoegen aan een voorraad',
     'add_hint' => 'Waarden worden versleuteld opgeslagen. Codes die al in de voorraad staan worden overgeslagen.',
@@ -14,6 +14,7 @@ return [
     'save' => 'Toevoegen aan voorraad',
     'codes_added' => ':added toegevoegd, :skipped overgeslagen als duplicaat.',
     'pools' => 'Voorraad per product',
+    'pools_hint' => 'Beschikbare en toegewezen codes per product.',
     'available' => 'Beschikbaar',
     'allocated' => 'Toegewezen',
     'deliveries' => 'Recente leveringen',
@@ -34,7 +35,9 @@ return [
     'conceal' => 'Verbergen',
     'reveal_hint' => 'Weergeven toont één waarde per keer en is beperkt tot medewerkers die digitale levering mogen beheren.',
     'empty_products' => 'Nog geen producten met de capability sleutels & codes.',
+    'empty_products_text' => 'Schakel de capability sleutels & codes in op een product om een voorraad te starten.',
     'empty_deliveries' => 'Nog geen leveringen.',
+    'empty_deliveries_text' => 'Leveringen verschijnen hier nadat klanten producten met sleutels & codes kopen.',
     'customer_heading' => 'Sleutels & codes',
     'customer_empty' => 'Geen digitale leveringen voor deze klant.',
     'sources' => [

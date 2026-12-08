@@ -64,8 +64,8 @@
     <x-ag.table-toolbar filters>
         <div class="ag-toolbar__filters">
             <div class="ag-field ag-field--inline ag-field--search">
-                <label class="visually-hidden" for="digital-assets-search">{{ __('common.search_list', ['list' => __('digital::admin.title')]) }}</label>
-                <input id="digital-assets-search" class="ag-input ag-input--search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('common.search_list', ['list' => __('digital::admin.title')]) }}">
+                <label class="visually-hidden" for="digital-assets-search">{{ __('common.search_list', ['list' => \Illuminate\Support\Str::lower(__('digital::admin.title'))]) }}</label>
+                <input id="digital-assets-search" class="ag-input ag-input--search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('common.search_list', ['list' => \Illuminate\Support\Str::lower(__('digital::admin.title'))]) }}">
             </div>
         </div>
     </x-ag.table-toolbar>
@@ -77,6 +77,9 @@
                 <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('search', '')">{{ __('common.clear_search') }}</button></p>
             @else
                 <p class="ag-empty__title">{{ __('digital::admin.empty') }}</p>
+                @if (\Illuminate\Support\Facades\Lang::has('digital::admin.empty_text'))
+                    <p class="ag-empty__text">{{ __('digital::admin.empty_text') }}</p>
+                @endif
             @endif
         </div>
     @else

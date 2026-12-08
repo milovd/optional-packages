@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Keys & codes',
+    'title' => 'Digital delivery',
     'lede' => 'Manage the pool of keys, codes, licences and credentials delivered to customers after payment.',
     'add' => 'Add codes to a pool',
     'add_hint' => 'Values are encrypted at rest. Duplicates already in the pool are skipped.',
@@ -14,6 +14,7 @@ return [
     'save' => 'Add to pool',
     'codes_added' => ':added added, :skipped skipped as duplicates.',
     'pools' => 'Pools per product',
+    'pools_hint' => 'Available and allocated codes for each product.',
     'available' => 'Available',
     'allocated' => 'Allocated',
     'deliveries' => 'Recent deliveries',
@@ -34,7 +35,9 @@ return [
     'conceal' => 'Hide',
     'reveal_hint' => 'Revealing shows one value at a time and is limited to staff who can manage digital delivery.',
     'empty_products' => 'No products use the keys & codes capability yet.',
+    'empty_products_text' => 'Enable the keys & codes capability on a product to start a pool.',
     'empty_deliveries' => 'No deliveries yet.',
+    'empty_deliveries_text' => 'Deliveries appear here after customers buy products that use keys & codes.',
     'customer_heading' => 'Keys & codes',
     'customer_empty' => 'No digital deliveries for this customer.',
     'sources' => [

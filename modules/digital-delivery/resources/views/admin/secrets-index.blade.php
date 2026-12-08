@@ -56,12 +56,18 @@
             <x-ag.icon-tile name="database" tone="blue" :size="16" />
             <div class="ag-list-section__text">
                 <h2 id="digital-secret-pools-heading" class="ag-list-section__title">{{ __('digital-delivery::admin.pools') }}</h2>
+                @if (\Illuminate\Support\Facades\Lang::has('digital-delivery::admin.pools_hint'))
+                    <p class="ag-list-section__description">{{ __('digital-delivery::admin.pools_hint') }}</p>
+                @endif
             </div>
         </header>
 
         @if ($products->isEmpty())
             <div class="ag-empty" role="status">
                 <p class="ag-empty__title">{{ __('digital-delivery::admin.empty_products') }}</p>
+                @if (\Illuminate\Support\Facades\Lang::has('digital-delivery::admin.empty_products_text'))
+                    <p class="ag-empty__text">{{ __('digital-delivery::admin.empty_products_text') }}</p>
+                @endif
             </div>
         @else
         <div class="ag-table-wrap ag-table-wrap--mobile-cards" role="region" aria-label="{{ __('digital-delivery::admin.pools') }}" tabindex="0">
@@ -99,8 +105,8 @@
         <x-ag.table-toolbar filters>
             <div class="ag-toolbar__filters">
                 <div class="ag-field ag-field--inline ag-field--search">
-                    <label class="visually-hidden" for="digital-deliveries-search">{{ __('common.search_list', ['list' => __('digital-delivery::admin.deliveries')]) }}</label>
-                    <input id="digital-deliveries-search" class="ag-input ag-input--search" type="search" wire:model.live.debounce.300ms="deliverySearch" placeholder="{{ __('common.search_list', ['list' => __('digital-delivery::admin.deliveries')]) }}">
+                    <label class="visually-hidden" for="digital-deliveries-search">{{ __('common.search_list', ['list' => \Illuminate\Support\Str::lower(__('digital-delivery::admin.deliveries'))]) }}</label>
+                    <input id="digital-deliveries-search" class="ag-input ag-input--search" type="search" wire:model.live.debounce.300ms="deliverySearch" placeholder="{{ __('common.search_list', ['list' => \Illuminate\Support\Str::lower(__('digital-delivery::admin.deliveries'))]) }}">
                 </div>
             </div>
         </x-ag.table-toolbar>
@@ -112,6 +118,9 @@
                     <p class="ag-empty__actions"><button type="button" class="ag-btn ag-btn--secondary" wire:click="$set('deliverySearch', '')">{{ __('common.clear_search') }}</button></p>
                 @else
                     <p class="ag-empty__title">{{ __('digital-delivery::admin.empty_deliveries') }}</p>
+                    @if (\Illuminate\Support\Facades\Lang::has('digital-delivery::admin.empty_deliveries_text'))
+                        <p class="ag-empty__text">{{ __('digital-delivery::admin.empty_deliveries_text') }}</p>
+                    @endif
                 @endif
             </div>
         @else
