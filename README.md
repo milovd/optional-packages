@@ -31,6 +31,8 @@ Keep package code, manifests and documentation within the package boundary. Chan
 
 Please open focused issues and pull requests with the affected package clearly identified.
 
+CI checks every manifest, the bundled images, PHP syntax and that each package changed since the last release declares a higher `version`. Run the same checks locally with `python3 -m unittest discover -s tests` and `python3 tests/version_bumps.py origin/main`.
+
 ## License
 
 The code is MIT licensed. See [LICENSE](LICENSE). Bundled third-party photographs have their own CC BY, CC BY-SA or CC0 terms, distinct from the MIT software license. Each photographed package keeps its creator, source, license and crop notice in `resources/images/ATTRIBUTION.md`; see the [Events](modules/events/resources/images/ATTRIBUTION.md), [Provisioning](modules/provisioning/resources/images/ATTRIBUTION.md) and [Convoy](extensions/provisioning/convoy/resources/images/ATTRIBUTION.md) examples. Retain the individual notices when redistributing package images. Photos illustrate a capability, not a provider endorsement or a depiction of that provider's infrastructure.

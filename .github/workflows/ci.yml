@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev, "release/**"]
+  pull_request:
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+          tools: none
+
+      - name: Package tests (manifests, images, version bump check)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: PHP syntax
+        run: |
+          set -euo pipefail
+          git ls-files -z -- '*.php' | xargs -0 -n 50 php -l -n > /dev/null
+          echo "$(git ls-files -- '*.php' | wc -l) PHP files OK"
+
+      # Every package whose files changed since the last release must declare a higher version:
+      # installed packages only update when their version changes. Branches and pull requests are
+      # compared with main, main itself with the previous release tag.
+      - name: Changed packages have a higher version
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_NAME}" = "main" ] && [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            base="$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)"
+          else
+            base="origin/main"
+          fi
+          if [ -z "$base" ]; then
+            echo "No earlier release tag; nothing to compare."
+            exit 0
+          fi
+          echo "Comparing with ${base}"
+          python3 tests/version_bumps.py "$base"
