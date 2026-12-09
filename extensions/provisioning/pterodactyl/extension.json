@@ -1,7 +1,7 @@
 {
     "id": "pterodactyl",
     "name": "Pterodactyl",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "logo": "resources/images/logo.png",
     "description": "Provisioning Extension for Pterodactyl panel servers (Panel 1.x and 2.0).",
     "author": "Agovena",

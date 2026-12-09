@@ -642,14 +642,19 @@ final class HttpPterodactylApi implements PterodactylApi
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.provider_failed');
         }
 
-        $url = $this->baseUrl().$path;
+        $baseUrl = $this->baseUrl();
+        $url = $baseUrl.$path;
         $timeout = max(1, (int) $this->setting('timeout', 15));
         $verify = filter_var($this->setting('verify_tls', true), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if ($verify === null) {
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
         }
+        $options = ['verify' => $verify, 'allow_redirects' => false];
         try {
             $this->urlValidator->assertTlsVerification($verify);
+            if (! in_array(config('app.env'), ['local', 'testing'], true)) {
+                $options['curl'] = [CURLOPT_RESOLVE => [$this->pinnedHost($baseUrl)]];
+            }
         } catch (ValidationException) {
             throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
         }
@@ -658,10 +663,7 @@ final class HttpPterodactylApi implements PterodactylApi
             $pending = Http::withToken($token)
                 ->accept($accept)
                 ->timeout($timeout)
-                ->withOptions([
-                    'verify' => $verify,
-                    'allow_redirects' => false,
-                ]);
+                ->withOptions($options);
 
             $response = match (strtoupper($method)) {
                 'GET' => $pending->get($url, $query),
@@ -690,6 +692,21 @@ final class HttpPterodactylApi implements PterodactylApi
         }
 
         return rtrim($baseUrl, '/');
+    }
+
+    /**
+     * Connects to the address the validator approved, so a DNS answer that changes after the
+     * check cannot point the request (and the API key) at an internal host.
+     */
+    private function pinnedHost(string $baseUrl): string
+    {
+        $parts = parse_url($baseUrl);
+        $host = (string) ($parts['host'] ?? '');
+        $port = (int) ($parts['port'] ?? (($parts['scheme'] ?? '') === 'http' ? 80 : 443));
+        $address = $this->urlValidator->resolvePublicIp($baseUrl);
+        $resolved = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? '['.$address.']' : $address;
+
+        return $host.':'.$port.':'.$resolved;
     }
 
     /**

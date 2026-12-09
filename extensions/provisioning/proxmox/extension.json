@@ -1,7 +1,7 @@
 {
     "id": "proxmox",
     "name": "Proxmox VE",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "logo": "resources/images/logo.png",
     "description": "Provisioning Extension for Proxmox VE virtual machines (clone, lifecycle, sync).",
     "author": "Agovena",

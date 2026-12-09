@@ -327,8 +327,12 @@ final class HttpProxmoxApi implements ProxmoxApi
         if ($verify === null) {
             throw ProxmoxProviderException::failed('proxmox::messages.errors.invalid_mapping');
         }
+        $options = ['verify' => $verify, 'allow_redirects' => false];
         try {
             $this->urlValidator->assertTlsVerification($verify);
+            if (! in_array(config('app.env'), ['local', 'testing'], true)) {
+                $options['curl'] = [CURLOPT_RESOLVE => [$this->pinnedHost($baseUrl)]];
+            }
         } catch (ValidationException) {
             throw ProxmoxProviderException::failed('proxmox::messages.errors.invalid_mapping');
         }
@@ -338,10 +342,7 @@ final class HttpProxmoxApi implements ProxmoxApi
                 'Authorization' => 'PVEAPIToken='.$this->tokenCredential(),
                 'Accept' => 'application/json',
             ])->timeout($timeout)
-                ->withOptions([
-                    'verify' => $verify,
-                    'allow_redirects' => false,
-                ]);
+                ->withOptions($options);
 
             $response = match (strtoupper($method)) {
                 'GET' => $pending->get($url, $query),
@@ -359,6 +360,21 @@ final class HttpProxmoxApi implements ProxmoxApi
         }
 
         return $this->decode($response);
+    }
+
+    /**
+     * Connects to the address the validator approved, so a DNS answer that changes after the
+     * check cannot point the request (and the API token) at an internal host.
+     */
+    private function pinnedHost(string $baseUrl): string
+    {
+        $parts = parse_url($baseUrl);
+        $host = (string) ($parts['host'] ?? '');
+        $port = (int) ($parts['port'] ?? (($parts['scheme'] ?? '') === 'http' ? 80 : 443));
+        $address = $this->urlValidator->resolvePublicIp($baseUrl);
+        $resolved = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? '['.$address.']' : $address;
+
+        return $host.':'.$port.':'.$resolved;
     }
 
     /**
