@@ -58,6 +58,35 @@ class ManifestTest(unittest.TestCase):
                 self.assertIn(name, ids, f"{path.relative_to(ROOT)} depends on unknown package {name!r}")
 
 
+class ConnectionTargetTest(unittest.TestCase):
+    """`connection_target` marks settings that decide where stored credentials go, or how safely.
+
+    Core asks for the password and every stored secret again when such a setting changes.
+    """
+
+    TARGET_KEYS = {"api_url", "panel_url", "verify_tls"}
+
+    def test_provisioning_endpoint_and_tls_settings_are_connection_targets(self) -> None:
+        manifests = sorted(ROOT.glob("extensions/provisioning/*/extension.json"))
+        self.assertGreaterEqual(len(manifests), 9)
+        for path in manifests:
+            with self.subTest(manifest=path.relative_to(ROOT).as_posix()):
+                settings = json.loads(path.read_text(encoding="utf-8")).get("settings", [])
+                targets = {s["key"] for s in settings if s.get("connection_target") is True}
+                self.assertEqual(targets, {s["key"] for s in settings if s["key"] in self.TARGET_KEYS})
+                self.assertTrue(targets & {"api_url", "panel_url"})
+
+    def test_connection_target_is_a_boolean_on_provisioning_extensions_only(self) -> None:
+        for path in MANIFESTS:
+            rel = path.relative_to(ROOT).as_posix()
+            for setting in json.loads(path.read_text(encoding="utf-8")).get("settings", []):
+                if "connection_target" not in setting:
+                    continue
+                with self.subTest(manifest=rel, setting=setting["key"]):
+                    self.assertIs(setting["connection_target"], True)
+                    self.assertTrue(rel.startswith("extensions/provisioning/"))
+
+
 class VersionBumpTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()

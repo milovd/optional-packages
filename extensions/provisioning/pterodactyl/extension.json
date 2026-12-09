@@ -17,6 +17,7 @@
             "label": "pterodactyl::messages.settings.panel_url",
             "type": "string",
             "secret": false,
+            "connection_target": true,
             "required": true,
             "default": "",
             "help": "pterodactyl::messages.settings.panel_url_help"
@@ -53,6 +54,7 @@
             "label": "pterodactyl::messages.settings.verify_tls",
             "type": "boolean",
             "secret": false,
+            "connection_target": true,
             "required": false,
             "default": true,
             "help": "pterodactyl::messages.settings.verify_tls_help"

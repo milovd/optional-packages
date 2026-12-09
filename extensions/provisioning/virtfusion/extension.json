@@ -1,7 +1,7 @@
 {
     "id": "virtfusion",
     "name": "VirtFusion",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "logo": "resources/images/logo.png",
     "description": "Provisioning Extension for VirtFusion virtual servers (create, suspend, unsuspend, terminate, package change, status sync).",
     "production_ready": true,
@@ -19,6 +19,7 @@
             "label": "virtfusion::messages.settings.api_url",
             "type": "string",
             "secret": false,
+            "connection_target": true,
             "required": true,
             "default": "",
             "help": "virtfusion::messages.settings.api_url_help"
@@ -37,6 +38,7 @@
             "label": "virtfusion::messages.settings.verify_tls",
             "type": "boolean",
             "secret": false,
+            "connection_target": true,
             "required": false,
             "default": true,
             "help": "virtfusion::messages.settings.verify_tls_help"

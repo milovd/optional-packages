@@ -17,6 +17,7 @@
             "label": "proxmox::messages.settings.api_url",
             "type": "string",
             "secret": false,
+            "connection_target": true,
             "required": true,
             "default": "",
             "help": "proxmox::messages.settings.api_url_help"
@@ -71,6 +72,7 @@
             "label": "proxmox::messages.settings.verify_tls",
             "type": "boolean",
             "secret": false,
+            "connection_target": true,
             "required": false,
             "default": true,
             "help": "proxmox::messages.settings.verify_tls_help"

@@ -22,15 +22,15 @@ IMAGE_PACKAGES = {
     "extensions/payments/stripe": ("stripe", "1.0.2"),
     "extensions/payments/tebex": ("tebex", "1.0.2"),
     "extensions/shipping/postnl": ("postnl", "1.0.2"),
-    "extensions/provisioning/convoy": ("convoy", "1.0.2"),
-    "extensions/provisioning/cpanel": ("cpanel", "1.0.2"),
-    "extensions/provisioning/directadmin": ("directadmin", "1.0.2"),
-    "extensions/provisioning/enhance": ("enhance", "1.0.2"),
-    "extensions/provisioning/plesk": ("plesk", "1.0.2"),
+    "extensions/provisioning/convoy": ("convoy", "1.0.3"),
+    "extensions/provisioning/cpanel": ("cpanel", "1.0.3"),
+    "extensions/provisioning/directadmin": ("directadmin", "1.0.3"),
+    "extensions/provisioning/enhance": ("enhance", "1.0.3"),
+    "extensions/provisioning/plesk": ("plesk", "1.0.3"),
     "extensions/provisioning/proxmox": ("proxmox", "1.0.3"),
     "extensions/provisioning/pterodactyl": ("pterodactyl", "1.1.1"),
-    "extensions/provisioning/virtfusion": ("virtfusion", "1.0.2"),
-    "extensions/provisioning/virtualizor": ("virtualizor", "1.0.2"),
+    "extensions/provisioning/virtfusion": ("virtfusion", "1.0.3"),
+    "extensions/provisioning/virtualizor": ("virtualizor", "1.0.3"),
 }
 COVER_SIZE = (1024, 576)
 

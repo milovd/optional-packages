@@ -1,7 +1,7 @@
 {
     "id": "plesk",
     "name": "Plesk",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "logo": "resources/images/logo.png",
     "description": "Provisioning Extension for Plesk customers and hosting subscriptions.",
     "production_ready": true,
@@ -19,6 +19,7 @@
             "label": "plesk::messages.settings.api_url",
             "type": "string",
             "secret": false,
+            "connection_target": true,
             "required": true,
             "default": "",
             "help": "plesk::messages.settings.api_url_help"
@@ -46,6 +47,7 @@
             "label": "plesk::messages.settings.verify_tls",
             "type": "boolean",
             "secret": false,
+            "connection_target": true,
             "required": false,
             "default": true,
             "help": "plesk::messages.settings.verify_tls_help"
