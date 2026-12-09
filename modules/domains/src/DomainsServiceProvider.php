@@ -6,7 +6,10 @@ namespace Agovena\Modules\Domains;
 
 use Agovena\Modules\Domains\Console\RefreshDomainRegistrationsCommand;
 use Agovena\Modules\Domains\Providers\DemoDnsProvider;
+use Agovena\Modules\Domains\ProductProviders\DomainDnsProviderProductSource;
+use Agovena\Modules\Domains\ProductProviders\DomainRegistrarProductSource;
 use Agovena\Modules\Domains\Providers\DemoDomainRegistrar;
+use App\Agovena\Catalog\Capabilities\ProductProviderRegistry;
 use App\Agovena\Extensions\RuntimeRegistry;
 use App\Agovena\Modules\Contracts\Module;
 use Illuminate\Console\Scheduling\Schedule;
@@ -36,6 +39,12 @@ final class DomainsServiceProvider extends ServiceProvider
         }
         app(RuntimeRegistry::class)->register($registrars);
         app(RuntimeRegistry::class)->register($dnsProviders);
+        // Core before the product provider registry cannot list these itself; it falls back to reading the registries by class name.
+        if (class_exists(ProductProviderRegistry::class)) {
+            $productProviders = app(ProductProviderRegistry::class);
+            $productProviders->register(app(DomainRegistrarProductSource::class));
+            $productProviders->register(app(DomainDnsProviderProductSource::class));
+        }
         $this->commands([RefreshDomainRegistrationsCommand::class]);
         $this->app->booted(function (): void {
             $this->app->make(Schedule::class)
