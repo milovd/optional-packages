@@ -1,0 +1,17 @@
+version: 2
+
+# This repository has no Composer or npm manifest of its own; only the GitHub Actions of its CI are
+# updated. Weekly, grouped, against dev.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
