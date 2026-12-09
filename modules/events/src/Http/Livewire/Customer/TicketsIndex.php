@@ -17,10 +17,7 @@ final class TicketsIndex extends Component
         $customer = authenticated_customer();
         $tickets = EventTicket::query()
             ->with(['event', 'performance', 'ticketType'])
-            ->where(function ($query) use ($customer): void {
-                $query->where('customer_id', $customer->id)
-                    ->orWhere('customer_email', $customer->email);
-            })
+            ->visibleTo($customer)
             ->where('status', '!=', 'void')
             ->latest('id')
             ->get();

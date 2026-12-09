@@ -8,6 +8,7 @@ use Agovena\Modules\Events\Enums\EventTicketStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -54,6 +55,33 @@ class EventTicket extends Model
             'status' => EventTicketStatus::class,
             'checked_in_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Tickets of the customer: their own, plus legacy guest tickets (no customer_id) bought with
+     * their email. A ticket linked to another customer never matches on email alone.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVisibleTo(Builder $query, Customer $customer): Builder
+    {
+        return $query->where(function (Builder $query) use ($customer): void {
+            $query->where('customer_id', $customer->id)
+                ->orWhere(function (Builder $legacy) use ($customer): void {
+                    $legacy->whereNull('customer_id')
+                        ->whereRaw('LOWER(customer_email) = ?', [mb_strtolower((string) $customer->email)]);
+                });
+        });
+    }
+
+    public function isVisibleTo(Customer $customer): bool
+    {
+        if ($this->customer_id !== null) {
+            return (int) $this->customer_id === (int) $customer->id;
+        }
+
+        return mb_strtolower($this->customer_email) === mb_strtolower((string) $customer->email);
     }
 
     public function event(): BelongsTo

@@ -17,10 +17,7 @@ final class TicketShow extends Component
     {
         /** @var Customer $customer */
         $customer = authenticated_customer();
-        abort_unless(
-            (int) $ticket->customer_id === (int) $customer->id || $ticket->customer_email === $customer->email,
-            404,
-        );
+        abort_unless($ticket->isVisibleTo($customer), 404);
         abort_if($ticket->status->value === 'void', 404);
         $this->ticket = $ticket->load(['event', 'performance', 'ticketType']);
     }
