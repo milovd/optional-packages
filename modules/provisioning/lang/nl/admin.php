@@ -56,6 +56,7 @@ return [
     'server_options' => 'Opties',
     'server_provider' => 'Servertype',
     'server_saved' => 'Server opgeslagen.',
+    'server_secret_reenter' => 'Voer dit geheim opnieuw in omdat het verbindingsadres is gewijzigd.',
     'server_provider_unavailable' => 'De gekozen serverextensie is niet ingeschakeld.',
     'test_connection' => 'Verbinding testen',
     'server_connection_ok' => 'Serververbinding geslaagd.',

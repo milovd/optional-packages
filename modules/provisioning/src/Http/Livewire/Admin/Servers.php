@@ -7,13 +7,22 @@ namespace Agovena\Modules\Provisioning\Http\Livewire\Admin;
 use App\Agovena\Admin\AdminRegistrar;
 use App\Agovena\Provisioning\Contracts\ConfiguresProvisioningServers;
 use App\Agovena\Provisioning\ProvisionerRegistry;
+use App\Livewire\Concerns\RequiresRecentPassword;
 use App\Models\ProvisioningServer;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 final class Servers extends Component
 {
     use AuthorizesRequests;
+    use RequiresRecentPassword;
+
+    /**
+     * Settings that decide where the stored credentials are sent, or how safely. Changing one
+     * of them must not reuse a stored secret: it could hand the secret to another host.
+     */
+    private const CONNECTION_TARGET_KEYS = ['api_url', 'panel_url', 'hostname', 'host', 'port', 'verify_tls'];
 
     public ?int $editingId = null;
 
@@ -94,6 +103,12 @@ final class Servers extends Component
         $server = $this->editingId !== null
             ? ProvisioningServer::query()->findOrFail($this->editingId)
             : new ProvisioningServer;
+        if ($server->exists && $this->connectionTargetChanged($server)) {
+            $this->assertSecretsReentered();
+            if (! $this->requireRecentPassword('save')) {
+                return;
+            }
+        }
         $stored = $server->exists ? $server->settings : [];
         foreach ($this->settingDefinitions() as $definition) {
             $value = $data['settings'][$definition->key] ?? null;
@@ -116,6 +131,7 @@ final class Servers extends Component
     public function testConnection(): void
     {
         $this->authorize('provisioning.manage');
+        $this->resetErrorBag();
         $provider = app(ProvisionerRegistry::class)->get($this->providerKey);
         if (! $provider instanceof ConfiguresProvisioningServers) {
             $this->addError('providerKey', __('provisioning::admin.server_provider_unavailable'));
@@ -125,7 +141,11 @@ final class Servers extends Component
 
         $settings = $this->settings;
         if ($this->editingId !== null) {
-            $stored = ProvisioningServer::query()->findOrFail($this->editingId)->settings;
+            $server = ProvisioningServer::query()->findOrFail($this->editingId);
+            if ($this->connectionTargetChanged($server)) {
+                $this->assertSecretsReentered();
+            }
+            $stored = $server->settings;
             foreach ($this->settingDefinitions() as $definition) {
                 if ($definition->secret && empty($settings[$definition->key])) {
                     $settings[$definition->key] = $stored[$definition->key] ?? '';
@@ -136,6 +156,46 @@ final class Servers extends Component
         $result->ok
             ? session()->flash('status', __('provisioning::admin.server_connection_ok'))
             : $this->addError('providerKey', __($result->message));
+    }
+
+    private function connectionTargetChanged(ProvisioningServer $server): bool
+    {
+        if ($this->providerKey !== $server->provider_key) {
+            return true;
+        }
+
+        foreach ($this->settingDefinitions() as $definition) {
+            if (! in_array($definition->key, self::CONNECTION_TARGET_KEYS, true)) {
+                continue;
+            }
+            $entered = $this->settings[$definition->key] ?? $definition->default;
+            $stored = $server->settings[$definition->key] ?? $definition->default;
+            $changed = $definition->type === 'boolean'
+                ? filter_var($entered, FILTER_VALIDATE_BOOLEAN) !== filter_var($stored, FILTER_VALIDATE_BOOLEAN)
+                : trim((string) $entered) !== trim((string) $stored);
+            if ($changed) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @throws ValidationException when a stored secret was left empty
+     */
+    private function assertSecretsReentered(): void
+    {
+        $messages = [];
+        foreach ($this->settingDefinitions() as $definition) {
+            $value = $this->settings[$definition->key] ?? null;
+            if ($definition->secret && (! is_string($value) || trim($value) === '')) {
+                $messages['settings.'.$definition->key] = __('provisioning::admin.server_secret_reenter');
+            }
+        }
+        if ($messages !== []) {
+            throw ValidationException::withMessages($messages);
+        }
     }
 
     /** @return array<string, string> */

@@ -56,6 +56,7 @@ return [
     'server_options' => 'Options',
     'server_provider' => 'Server type',
     'server_saved' => 'Server saved.',
+    'server_secret_reenter' => 'Enter this secret again because the connection address changed.',
     'server_provider_unavailable' => 'The selected server extension is not enabled.',
     'test_connection' => 'Test connection',
     'server_connection_ok' => 'Server connection succeeded.',

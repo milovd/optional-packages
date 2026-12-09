@@ -131,4 +131,5 @@
             </table>
         </div>
     @endif
+    @include('livewire.admin.partials.confirm-password-modal')
 </div>
