@@ -210,12 +210,16 @@ final class DigitalSecretFulfillmentService
      */
     public function deliveriesForCustomer(Customer $customer): Builder
     {
+        $legacyEmail = $customer->hasVerifiedEmail() ? mb_strtolower((string) $customer->email) : null;
+
         return DigitalSecretDelivery::query()
-            ->where(function (Builder $query) use ($customer): void {
-                $query->where('customer_id', $customer->id)
-                    ->orWhere(function (Builder $inner) use ($customer): void {
-                        $inner->whereNull('customer_id')->where('customer_email', $customer->email);
+            ->where(function (Builder $query) use ($customer, $legacyEmail): void {
+                $query->where('customer_id', $customer->id);
+                if ($legacyEmail !== null && $legacyEmail !== '') {
+                    $query->orWhere(function (Builder $inner) use ($legacyEmail): void {
+                        $inner->whereNull('customer_id')->whereRaw('LOWER(customer_email) = ?', [$legacyEmail]);
                     });
+                }
             });
     }
 

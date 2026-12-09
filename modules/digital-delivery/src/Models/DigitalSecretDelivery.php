@@ -111,7 +111,8 @@ final class DigitalSecretDelivery extends Model
     }
 
     /**
-     * A customer may only read a secret they own on a delivered, non-revoked row.
+     * A customer may only read a secret they own on a delivered, non-revoked row. A legacy guest
+     * row (no customer_id) matches on email only once the account has proven it owns that email.
      */
     public function isReadableBy(Customer $customer): bool
     {
@@ -124,6 +125,7 @@ final class DigitalSecretDelivery extends Model
         }
 
         return $this->customer_id === null
+            && $customer->hasVerifiedEmail()
             && $this->customer_email !== ''
             && strcasecmp($this->customer_email, (string) $customer->email) === 0;
     }
