@@ -50,4 +50,8 @@ return [
         'pending_manual' => 'Pending manual',
         'revoked' => 'Revoked',
     ],
+    'getting_started' => [
+        'step' => 'Add digital keys or codes for fulfillment',
+        'step_description' => 'Stock keys or codes for automatic delivery.',
+    ],
 ];

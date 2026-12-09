@@ -9,11 +9,11 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_PACKAGES = {
-    "modules/digital-delivery": ("digital-delivery", "1.1.4"),
+    "modules/digital-delivery": ("digital-delivery", "1.1.5"),
     "modules/domains": ("domains", "1.1.5"),
-    "modules/downloads": ("downloads", "1.1.3"),
+    "modules/downloads": ("downloads", "1.1.4"),
     "modules/events": ("events", "1.1.3"),
-    "modules/provisioning": ("provisioning", "1.1.4"),
+    "modules/provisioning": ("provisioning", "1.1.5"),
     "extensions/domains/cloudflare-domain": ("cloudflare-domain", "1.0.2"),
     "extensions/domains/namecheap-domain": ("namecheap-domain", "1.0.2"),
     "extensions/payments/mollie": ("mollie", "1.0.2"),

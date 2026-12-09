@@ -59,4 +59,8 @@ return [
     'server_provider_unavailable' => 'The selected server extension is not enabled.',
     'test_connection' => 'Test connection',
     'server_connection_ok' => 'Server connection succeeded.',
+    'getting_started' => [
+        'step' => 'Connect a provisioner for hosted services',
+        'step_description' => 'Automate delivery of hosted services.',
+    ],
 ];

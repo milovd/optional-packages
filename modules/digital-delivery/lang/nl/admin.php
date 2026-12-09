@@ -50,4 +50,8 @@ return [
         'pending_manual' => 'Wacht op handmatige levering',
         'revoked' => 'Ingetrokken',
     ],
+    'getting_started' => [
+        'step' => 'Voeg digitale sleutels of codes toe voor levering',
+        'step_description' => 'Beheer sleutels of codes voor automatische levering.',
+    ],
 ];

@@ -19,4 +19,8 @@ return [
     'empty_text' => 'Upload a file to let customers download it after payment.',
     'customer_heading' => 'Downloads',
     'customer_empty' => 'No download entitlements for this customer.',
+    'getting_started' => [
+        'step' => 'Upload a downloadable file asset',
+        'step_description' => 'Prepare a file for digital products.',
+    ],
 ];

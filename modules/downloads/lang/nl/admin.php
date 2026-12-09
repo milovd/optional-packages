@@ -19,4 +19,8 @@ return [
     'empty_text' => 'Upload een bestand zodat klanten het na betaling kunnen downloaden.',
     'customer_heading' => 'Downloads',
     'customer_empty' => 'Geen downloadrechten voor deze klant.',
+    'getting_started' => [
+        'step' => 'Upload een downloadbaar bestand',
+        'step_description' => 'Bereid een bestand voor digitale producten voor.',
+    ],
 ];

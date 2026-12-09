@@ -59,4 +59,8 @@ return [
     'server_provider_unavailable' => 'De gekozen serverextensie is niet ingeschakeld.',
     'test_connection' => 'Verbinding testen',
     'server_connection_ok' => 'Serververbinding geslaagd.',
+    'getting_started' => [
+        'step' => 'Koppel een provisioner voor hosted diensten',
+        'step_description' => 'Automatiseer de levering van hosted diensten.',
+    ],
 ];
