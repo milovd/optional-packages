@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Agovena\Modules\Domains;
 
 use Agovena\Modules\Domains\Console\RefreshDomainRegistrationsCommand;
-use Agovena\Modules\Domains\Providers\DemoDnsProvider;
 use Agovena\Modules\Domains\ProductProviders\DomainDnsProviderProductSource;
 use Agovena\Modules\Domains\ProductProviders\DomainRegistrarProductSource;
+use Agovena\Modules\Domains\Providers\DemoDnsProvider;
 use Agovena\Modules\Domains\Providers\DemoDomainRegistrar;
 use App\Agovena\Catalog\Capabilities\ProductProviderRegistry;
 use App\Agovena\Extensions\RuntimeRegistry;
