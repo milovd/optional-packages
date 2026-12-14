@@ -8,7 +8,7 @@ return [
     ],
     'settings' => [
         'api_key' => 'API-sleutel',
-        'api_key_help' => 'Gebruik een test_ of live_ sleutel uit het Mollie-dashboard. Laat leeg na opslaan om de opgeslagen sleutel te behouden. Override: AGOVENA_EXT_MOLLIE_API_KEY. Webhook: /webhooks/payments/mollie',
+        'api_key_help' => 'Gebruik een test_ of live_ sleutel uit het Mollie-dashboard. Laat leeg na opslaan om de opgeslagen sleutel te behouden. Webhook: /webhooks/payments/mollie',
         'enabled_methods' => 'Ingeschakelde betaalmethoden',
         'enabled_methods_help' => 'Selecteer welke betaalmethoden die in je Mollie-profiel actief zijn in de checkout getoond worden.',
         'methods_unavailable' => 'Verbind eerst met Mollie om de actieve betaalmethoden op te halen.',
@@ -31,6 +31,9 @@ return [
         'in3' => 'in3',
         'twint' => 'TWINT',
         'blik' => 'BLIK',
+    ],
+    'sandbox' => [
+        'live_key' => 'Sandboxmodus weigert Mollie live_-API-sleutels. Gebruik een test_-sleutel via Admin → Extensions → Mollie (api_key).',
     ],
     'health' => [
         'ok' => 'Verbonden (:mode). Methoden: :methods. Webhook: :webhook',

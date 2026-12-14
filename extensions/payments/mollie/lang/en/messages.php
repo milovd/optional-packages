@@ -8,7 +8,7 @@ return [
     ],
     'settings' => [
         'api_key' => 'API key',
-        'api_key_help' => 'Use a test_ or live_ key from your Mollie dashboard. Leave blank after saving to keep the stored key. Override with AGOVENA_EXT_MOLLIE_API_KEY. Webhook URL: /webhooks/payments/mollie',
+        'api_key_help' => 'Use a test_ or live_ key from your Mollie dashboard. Leave blank after saving to keep the stored key. Webhook URL: /webhooks/payments/mollie',
         'enabled_methods' => 'Enabled payment methods',
         'enabled_methods_help' => 'Select which payment methods enabled in your Mollie profile should appear at checkout.',
         'methods_unavailable' => 'Connect Mollie first to retrieve the enabled payment methods.',
@@ -31,6 +31,9 @@ return [
         'in3' => 'in3',
         'twint' => 'TWINT',
         'blik' => 'BLIK',
+    ],
+    'sandbox' => [
+        'live_key' => 'Sandbox mode refuses Mollie live_ API keys. Use a test_ key via Admin → Extensions → Mollie (api_key).',
     ],
     'health' => [
         'ok' => 'Connected (:mode). Methods: :methods. Webhook: :webhook',

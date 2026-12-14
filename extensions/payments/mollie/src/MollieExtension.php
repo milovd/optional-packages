@@ -33,5 +33,9 @@ final class MollieExtension implements Extension
 
         $context->paymentGateway(app(MolliePaymentGateway::class));
         $context->health(static fn () => app(MolliePaymentGateway::class)->health());
+        // Core 0.0.3 and older refuse live_ keys in sandbox verification themselves.
+        if (method_exists($context, 'sandboxGuard')) {
+            $context->sandboxGuard(static fn (): ?string => app(MolliePaymentGateway::class)->sandboxRefusal());
+        }
     }
 }

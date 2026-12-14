@@ -457,6 +457,19 @@ final class MolliePaymentGateway implements CancelsPayments, ChargesRecurringPay
         return $payment->fresh() ?? $payment;
     }
 
+    /**
+     * Why `agovena:verify-providers --sandbox` must refuse the stored key, or null for a test
+     * key or no key. Never calls Mollie.
+     */
+    public function sandboxRefusal(): ?string
+    {
+        $key = $this->apiKey();
+
+        return $key !== null && str_starts_with($key, 'live_')
+            ? __('mollie::messages.sandbox.live_key')
+            : null;
+    }
+
     public function health(): HealthResult
     {
         $key = $this->apiKey();
