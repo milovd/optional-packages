@@ -13,7 +13,7 @@ IMAGE_PACKAGES = {
     "modules/domains": ("domains", "1.1.5"),
     "modules/downloads": ("downloads", "1.1.4"),
     "modules/events": ("events", "1.1.3"),
-    "modules/provisioning": ("provisioning", "1.1.5"),
+    "modules/provisioning": ("provisioning", "1.1.6"),
     "extensions/domains/cloudflare-domain": ("cloudflare-domain", "1.0.2"),
     "extensions/domains/namecheap-domain": ("namecheap-domain", "1.0.2"),
     "extensions/payments/mollie": ("mollie", "1.0.2"),

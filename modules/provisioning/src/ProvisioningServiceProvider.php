@@ -7,9 +7,11 @@ namespace Agovena\Modules\Provisioning;
 use Agovena\Modules\Provisioning\Console\RecoverPlanChangeCompensationsCommand;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningActiveServiceCount;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningGettingStartedStep;
+use Agovena\Modules\Provisioning\Contributions\ProvisioningImportTarget;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningSubscriptionServices;
 use App\Agovena\Admin\ActiveServiceCounts;
 use App\Agovena\Admin\GettingStartedSteps;
+use App\Agovena\Imports\ImportTargets;
 use App\Agovena\Modules\Contracts\Module;
 use App\Agovena\Provisioning\Contracts\PollsProvisionedInstances;
 use App\Agovena\Provisioning\Contracts\ResolvesProvisionedServices;
@@ -36,7 +38,7 @@ final class ProvisioningServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'provisioning');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'provisioning');
-        // Core before these registries reads the service_instances table itself instead.
+        // Core before these registries reads the service_instances table and imports service instances itself instead.
         if (class_exists(ActiveServiceCounts::class)) {
             app(ActiveServiceCounts::class)->register(new ProvisioningActiveServiceCount);
         }
@@ -45,6 +47,9 @@ final class ProvisioningServiceProvider extends ServiceProvider
         }
         if (class_exists(SubscriptionResources::class)) {
             app(SubscriptionResources::class)->register(new ProvisioningSubscriptionServices);
+        }
+        if (class_exists(ImportTargets::class)) {
+            app(ImportTargets::class)->register(new ProvisioningImportTarget);
         }
         $this->commands([RecoverPlanChangeCompensationsCommand::class]);
         $this->app->booted(function (): void {
