@@ -1,0 +1,45 @@
+name: Release
+
+# Publishes a GitHub Release for every version tag that does not have one yet, with the tag
+# message as release notes. Runs on tag pushes and on pushes to main and dev, so a tag that was
+# pushed before this workflow existed still gets its release.
+on:
+  push:
+    branches: [main, dev]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Publish missing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --force --tags origin
+          for tag in $(git tag --list 'v[0-9]*' --sort=v:refname); do
+            if [ "$(git cat-file -t "$tag")" != "tag" ]; then
+              echo "skip $tag: not an annotated tag"
+              continue
+            fi
+            if gh release view "$tag" >/dev/null 2>&1; then
+              continue
+            fi
+            title="$(git tag -l "$tag" --format='%(contents:subject)')"
+            git tag -l "$tag" --format='%(contents:body)' > notes.md
+            gh release create "$tag" --verify-tag --title "${title:-$tag}" --notes-file notes.md
+            echo "published $tag"
+          done
