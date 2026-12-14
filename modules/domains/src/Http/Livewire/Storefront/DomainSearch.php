@@ -57,7 +57,14 @@ final class DomainSearch extends Component
     {
         $selection = $domains->selection($token);
         if ($selection === null || ($this->productId !== null && (int) ($selection['product_id'] ?? 0) !== $this->productId)) {
+            // The quotes on screen are stale: drop them so the customer searches again instead of
+            // selecting from prices that can no longer be honoured. The notice has its own key so a theme
+            // can show an expired selection apart from a problem with the search field; the query key
+            // stays for themes that only know the field error.
+            $this->result = null;
+
             throw ValidationException::withMessages([
+                'selection' => __('domains::storefront.validation.search_again'),
                 'query' => __('domains::storefront.validation.search_again'),
             ]);
         }
@@ -83,6 +90,8 @@ final class DomainSearch extends Component
             'embedded' => false,
             'configuration' => $product !== null,
             'product' => $product,
+            // The breadcrumb always names the domain product, also on the plain search page.
+            'trailProduct' => $product ?? $domains->domainProduct(),
         ]);
 
         return $view->layout($theme->view('layouts.storefront'), [
@@ -102,10 +111,19 @@ final class DomainSearch extends Component
         if (isset($this->result['requested']) && is_array($this->result['requested'])) {
             $this->result['requested']['selection_token'] = $domains->issueSelection($this->result['requested'], $this->productId);
         }
+        $tokens = [];
         foreach (($this->result['alternatives'] ?? []) as $index => $alternative) {
             if (is_array($alternative)) {
                 $alternative['selection_token'] = $domains->issueSelection($alternative, $this->productId);
                 $this->result['alternatives'][$index] = $alternative;
+                $tokens[(string) ($alternative['domain'] ?? '')] = $alternative['selection_token'];
+            }
+        }
+        // The extension list reuses these quotes: no second availability check per extension.
+        foreach (($this->result['extensions'] ?? []) as $index => $extension) {
+            if (is_array($extension)) {
+                $extension['selection_token'] = $tokens[(string) ($extension['domain'] ?? '')] ?? null;
+                $this->result['extensions'][$index] = $extension;
             }
         }
     }

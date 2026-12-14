@@ -37,19 +37,22 @@ final class DomainSearchService
         $config = $this->configuration($product);
         $requested = $this->resultFor($domain, $product, $config);
         $base = DomainName::baseLabel($domain) ?? $domain;
-        $alternatives = [];
+        $extensions = [];
         foreach ($this->allowedTlds($config) as $tld) {
             $candidate = $base.'.'.$tld;
             if ($candidate === $domain) {
                 continue;
             }
-            $alternatives[] = $this->resultFor($candidate, $product, $config);
+            $extensions[] = $this->resultFor($candidate, $product, $config);
         }
 
         return [
             'query' => $domain,
             'requested' => $requested,
-            'alternatives' => array_values(array_filter($alternatives, static fn (array $item): bool => $item['available'])),
+            // Only the available ones, as before: the part a customer can select.
+            'alternatives' => array_values(array_filter($extensions, static fn (array $item): bool => $item['available'])),
+            // Every other allowed extension, taken ones included, from the same availability checks.
+            'extensions' => $extensions,
             'product_name' => $product->name,
         ];
     }
