@@ -3,6 +3,11 @@ name: Release
 # Publishes a GitHub Release for every version tag that does not have one yet. The notes come
 # from .github/release-notes/<tag>.md, or from the tag message when that file does not exist. Runs on tag pushes and on pushes to main and dev, so a tag that was
 # pushed before this workflow existed still gets its release.
+#
+# Same gate as the Core release: a tag is only published when every CI run for exactly the tagged
+# commit is green (all jobs). A run that is still going is waited for. A refused tag is skipped and
+# fails this job; the next push to main or dev tries it again. Logic and tests:
+# .github/scripts/release_gate.py and tests/test_release_gate.py.
 on:
   push:
     branches: [main, dev]
@@ -11,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: release
@@ -27,9 +33,11 @@ jobs:
       - name: Publish missing releases
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git fetch --force --tags origin
+          refused=0
           for tag in $(git tag --list 'v[0-9]*' --sort=v:refname); do
             if [ "$(git cat-file -t "$tag")" != "tag" ]; then
               echo "skip $tag: not an annotated tag"
@@ -44,6 +52,13 @@ jobs:
               fi
               continue
             fi
+            sha="$(git rev-parse "$tag^{commit}")"
+            echo "Checking ci.yml runs for $tag ($sha)"
+            if ! python3 .github/scripts/release_gate.py ci --repo "${GITHUB_REPOSITORY}" --sha "$sha" --workflow ci.yml --wait-minutes 90; then
+              echo "::error title=Release gate::$tag is not published: CI is not green for $sha."
+              refused=1
+              continue
+            fi
             if [ ! -f "$notes" ]; then
               git tag -l "$tag" --format='%(contents:body)' > tag-notes.md
               notes=tag-notes.md
@@ -51,3 +66,4 @@ jobs:
             gh release create "$tag" --verify-tag --title "$tag" --notes-file "$notes"
             echo "published $tag"
           done
+          exit "$refused"
