@@ -27,4 +27,15 @@ return [
     'dns_deleted' => 'DNS-record verwijderd.',
     'record_rejected' => 'De provider heeft dit record geweigerd. Controleer type, naam en inhoud.',
     'dns_failed' => 'De DNS-provider kon deze wijziging niet verwerken. Probeer het later opnieuw.',
+    'statuses' => [
+        'pending' => 'In afwachting',
+        'checking' => 'Wordt gecontroleerd',
+        'registering' => 'Wordt geregistreerd',
+        'active' => 'Actief',
+        'renewal_due' => 'Verlenging nodig',
+        'transfer_pending' => 'Transfer in afwachting',
+        'expired' => 'Verlopen',
+        'failed' => 'Mislukt',
+        'cancelled' => 'Geannuleerd',
+    ],
 ];

@@ -27,4 +27,15 @@ return [
     'dns_deleted' => 'DNS record deleted.',
     'record_rejected' => 'The provider rejected this record. Check the type, name and content.',
     'dns_failed' => 'The DNS provider could not process this change. Try again later.',
+    'statuses' => [
+        'pending' => 'Pending',
+        'checking' => 'Checking',
+        'registering' => 'Registering',
+        'active' => 'Active',
+        'renewal_due' => 'Renewal due',
+        'transfer_pending' => 'Transfer pending',
+        'expired' => 'Expired',
+        'failed' => 'Failed',
+        'cancelled' => 'Cancelled',
+    ],
 ];
