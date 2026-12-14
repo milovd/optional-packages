@@ -1,7 +1,7 @@
 name: Release
 
-# Publishes a GitHub Release for every version tag that does not have one yet, with the tag
-# message as release notes. Runs on tag pushes and on pushes to main and dev, so a tag that was
+# Publishes a GitHub Release for every version tag that does not have one yet. The notes come
+# from .github/release-notes/<tag>.md, or from the tag message when that file does not exist. Runs on tag pushes and on pushes to main and dev, so a tag that was
 # pushed before this workflow existed still gets its release.
 on:
   push:
@@ -35,11 +35,19 @@ jobs:
               echo "skip $tag: not an annotated tag"
               continue
             fi
+            notes=".github/release-notes/$tag.md"
             if gh release view "$tag" >/dev/null 2>&1; then
+              # A notes file in the repository is the reviewed text: keep the release in sync with it.
+              if [ -f "$notes" ] && [ "$(gh release view "$tag" --json body --jq .body)" != "$(cat "$notes")" ]; then
+                gh release edit "$tag" --title "$tag" --notes-file "$notes"
+                echo "updated $tag"
+              fi
               continue
             fi
-            title="$(git tag -l "$tag" --format='%(contents:subject)')"
-            git tag -l "$tag" --format='%(contents:body)' > notes.md
-            gh release create "$tag" --verify-tag --title "${title:-$tag}" --notes-file notes.md
+            if [ ! -f "$notes" ]; then
+              git tag -l "$tag" --format='%(contents:body)' > tag-notes.md
+              notes=tag-notes.md
+            fi
+            gh release create "$tag" --verify-tag --title "$tag" --notes-file "$notes"
             echo "published $tag"
           done
