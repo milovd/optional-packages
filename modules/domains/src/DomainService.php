@@ -9,6 +9,7 @@ use Agovena\Modules\Domains\Contracts\DomainRegistrar;
 use Agovena\Modules\Domains\Contracts\RefreshesRegistrationStatus;
 use Agovena\Modules\Domains\Enums\DomainRegistrationStatus;
 use Agovena\Modules\Domains\Models\DomainRegistration;
+use Agovena\Modules\Domains\Webhooks\DomainsWebhooks;
 use App\Models\Order;
 use App\Models\Product;
 use Carbon\Carbon;
@@ -146,8 +147,12 @@ final class DomainService
         try {
             $registrar = $this->registrarFor($registration, 'renewal');
             $result = $registrar->renew($registration->fresh() ?? $registration, max(1, min(99, $years)));
+            $renewed = $this->applyRegistrarResult($registration, $result, DomainRegistrationStatus::Active);
+            if ($renewed->status === DomainRegistrationStatus::Active) {
+                DomainsWebhooks::publish('domain.renewed', DomainsWebhooks::payload($renewed));
+            }
 
-            return $this->applyRegistrarResult($registration, $result, DomainRegistrationStatus::Active);
+            return $renewed;
         } catch (Throwable $exception) {
             $this->markFailed($registration, $exception);
             throw $exception;
@@ -248,6 +253,8 @@ final class DomainService
         DomainRegistrationStatus $fallbackStatus,
     ): DomainRegistration {
         $status = DomainRegistrationStatus::tryFrom((string) ($result['status'] ?? '')) ?? $fallbackStatus;
+        $previousStatus = $registration->status;
+        $firstRegistration = $registration->registered_at === null;
         $meta = is_array($registration->meta) ? $registration->meta : [];
         $providerMeta = is_array($result['meta'] ?? null) ? $result['meta'] : [];
         $meta['provider_response'] = $providerMeta;
@@ -266,16 +273,28 @@ final class DomainService
             'meta' => $meta,
         ])->save();
 
-        return $registration->fresh() ?? $registration;
+        $fresh = $registration->fresh() ?? $registration;
+        if ($status === DomainRegistrationStatus::Active && $firstRegistration) {
+            DomainsWebhooks::publish('domain.registered', DomainsWebhooks::payload($fresh));
+        } elseif ($status === DomainRegistrationStatus::Failed && $previousStatus !== DomainRegistrationStatus::Failed) {
+            DomainsWebhooks::publish('domain.registration_failed', DomainsWebhooks::payload($fresh));
+        }
+
+        return $fresh;
     }
 
     private function markFailed(DomainRegistration $registration, Throwable $exception): void
     {
+        $alreadyFailed = $registration->status === DomainRegistrationStatus::Failed;
         $registration->forceFill([
             'status' => DomainRegistrationStatus::Failed,
             'failed_at' => now(),
             'failure_message' => Str::limit($exception->getMessage(), 500, ''),
         ])->save();
+
+        if (! $alreadyFailed) {
+            DomainsWebhooks::publish('domain.registration_failed', DomainsWebhooks::payload($registration));
+        }
     }
 
     private function parseDate(mixed $value): ?CarbonInterface

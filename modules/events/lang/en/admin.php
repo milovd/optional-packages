@@ -57,4 +57,15 @@ return [
         'checked_in' => 'Checked in',
         'void' => 'Void',
     ],
+    'webhooks' => [
+        'group' => 'Events and tickets',
+        'events' => [
+            'event_tickets_issued' => 'Tickets sold',
+        ],
+        'fields' => [
+            'event_name' => 'Event',
+            'ticket_count' => 'Tickets',
+            'starts_at' => 'Starts',
+        ],
+    ],
 ];

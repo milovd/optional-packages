@@ -45,4 +45,20 @@ return [
         'failed' => 'Failed',
         'cancelled' => 'Cancelled',
     ],
+    'webhooks' => [
+        'group' => 'Domains',
+        'events' => [
+            'domain_registered' => 'Domain registered',
+            'domain_renewed' => 'Domain renewed',
+            'domain_registration_failed' => 'Domain registration failed',
+            'domain_expiring_soon' => 'Domain expires soon',
+        ],
+        'fields' => [
+            'registration_number' => 'Registration',
+            'domain_name' => 'Domain',
+            'expires_at' => 'Expires',
+            'auto_renew' => 'Automatic renewal',
+            'days_left' => 'Days left',
+        ],
+    ],
 ];

@@ -64,4 +64,18 @@ return [
         'step' => 'Connect a provisioner for hosted services',
         'step_description' => 'Automate delivery of hosted services.',
     ],
+    'webhooks' => [
+        'group' => 'Services',
+        'events' => [
+            'service_provisioned' => 'Service provisioned',
+            'service_suspended' => 'Service suspended',
+            'service_unsuspended' => 'Service unsuspended',
+            'service_terminated' => 'Service terminated',
+            'service_provisioning_failed' => 'Provisioning failed',
+            'service_manual_review' => 'Service needs review',
+        ],
+        'fields' => [
+            'service_number' => 'Service',
+        ],
+    ],
 ];

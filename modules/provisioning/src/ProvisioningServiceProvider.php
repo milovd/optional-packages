@@ -9,6 +9,7 @@ use Agovena\Modules\Provisioning\Contributions\ProvisioningActiveServiceCount;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningGettingStartedStep;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningImportTarget;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningSubscriptionServices;
+use Agovena\Modules\Provisioning\Webhooks\ProvisioningWebhooks;
 use App\Agovena\Admin\ActiveServiceCounts;
 use App\Agovena\Admin\GettingStartedSteps;
 use App\Agovena\Imports\ImportTargets;
@@ -51,6 +52,7 @@ final class ProvisioningServiceProvider extends ServiceProvider
         if (class_exists(ImportTargets::class)) {
             app(ImportTargets::class)->register(new ProvisioningImportTarget);
         }
+        ProvisioningWebhooks::register();
         $this->commands([RecoverPlanChangeCompensationsCommand::class]);
         $this->app->booted(function (): void {
             $this->app->make(Schedule::class)

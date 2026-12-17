@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Agovena\Modules\Domains;
 
+use Agovena\Modules\Domains\Console\DetectExpiringDomainsCommand;
 use Agovena\Modules\Domains\Console\RefreshDomainRegistrationsCommand;
 use Agovena\Modules\Domains\ProductProviders\DomainDnsProviderProductSource;
 use Agovena\Modules\Domains\ProductProviders\DomainRegistrarProductSource;
 use Agovena\Modules\Domains\Providers\DemoDnsProvider;
 use Agovena\Modules\Domains\Providers\DemoDomainRegistrar;
+use Agovena\Modules\Domains\Webhooks\DomainsWebhooks;
 use App\Agovena\Catalog\Capabilities\ProductProviderRegistry;
 use App\Agovena\Extensions\RuntimeRegistry;
 use App\Agovena\Modules\Contracts\Module;
@@ -45,11 +47,16 @@ final class DomainsServiceProvider extends ServiceProvider
             $productProviders->register(app(DomainRegistrarProductSource::class));
             $productProviders->register(app(DomainDnsProviderProductSource::class));
         }
-        $this->commands([RefreshDomainRegistrationsCommand::class]);
+        DomainsWebhooks::register();
+        $this->commands([RefreshDomainRegistrationsCommand::class, DetectExpiringDomainsCommand::class]);
         $this->app->booted(function (): void {
             $this->app->make(Schedule::class)
                 ->command('agovena:refresh-domain-registrations')
                 ->everyFiveMinutes()
+                ->withoutOverlapping();
+            $this->app->make(Schedule::class)
+                ->command('agovena:detect-expiring-domains')
+                ->dailyAt('08:15')
                 ->withoutOverlapping();
         });
     }

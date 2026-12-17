@@ -6,6 +6,7 @@ namespace Agovena\Modules\DigitalDelivery;
 
 use Agovena\Modules\DigitalDelivery\Models\DigitalSecretDelivery;
 use Agovena\Modules\DigitalDelivery\Models\DigitalSecretItem;
+use Agovena\Modules\DigitalDelivery\Webhooks\DigitalDeliveryWebhooks;
 use App\Agovena\Audit\AuditLogger;
 use App\Agovena\Notifications\SendsCataloguedMail;
 use App\Models\Customer;
@@ -76,7 +77,8 @@ final class DigitalSecretFulfillmentService
      */
     public function fulfillPaidOrder(Order $order): void
     {
-        $delivered = DB::transaction(function () use ($order): int {
+        $pending = 0;
+        $delivered = DB::transaction(function () use ($order, &$pending): int {
             $items = OrderItem::query()
                 ->where('order_id', $order->id)
                 ->lockForUpdate()
@@ -110,11 +112,13 @@ final class DigitalSecretFulfillmentService
                         }
 
                         $this->createPendingManual($order, $item, $product, DigitalSecretDelivery::SOURCE_POOL, null);
+                        $pending++;
 
                         continue;
                     }
 
                     $this->createPendingManual($order, $item, $product, $source, $providerId);
+                    $pending++;
                 }
             }
 
@@ -123,7 +127,27 @@ final class DigitalSecretFulfillmentService
 
         if ($delivered > 0) {
             $this->notifyDelivered($order);
+            DigitalDeliveryWebhooks::publish('digital_delivery.delivered', $this->webhookData($order) + ['delivered_count' => $delivered]);
         }
+        if ($pending > 0) {
+            DigitalDeliveryWebhooks::publish('digital_delivery.awaiting_manual', $this->webhookData($order) + ['pending_count' => $pending]);
+        }
+    }
+
+    /**
+     * Order facts for webhooks. The delivered values themselves are never included.
+     *
+     * @return array<string, mixed>
+     */
+    private function webhookData(Order $order): array
+    {
+        return [
+            'order_id' => $order->id,
+            'order_number' => $order->number,
+            'customer_id' => $order->customer_id,
+            'customer_name' => $order->customer_name,
+            'customer_email' => $order->customer_email,
+        ];
     }
 
     /**
@@ -183,6 +207,7 @@ final class DigitalSecretFulfillmentService
         $order = $delivery->order;
         if ($order instanceof Order) {
             $this->notifyDelivered($order);
+            DigitalDeliveryWebhooks::publish('digital_delivery.delivered', $this->webhookData($order) + ['delivered_count' => 1]);
         }
     }
 

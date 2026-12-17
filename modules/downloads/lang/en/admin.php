@@ -23,4 +23,13 @@ return [
         'step' => 'Upload a downloadable file asset',
         'step_description' => 'Prepare a file for digital products.',
     ],
+    'webhooks' => [
+        'group' => 'Digital delivery',
+        'events' => [
+            'downloads_granted' => 'Downloads available',
+        ],
+        'fields' => [
+            'file_count' => 'Files',
+        ],
+    ],
 ];

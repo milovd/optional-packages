@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Agovena\Modules\Events;
 
 use Agovena\Modules\Events\Enums\EventTicketStatus;
+use Agovena\Modules\Events\Models\Event;
 use Agovena\Modules\Events\Models\EventPerformance;
 use Agovena\Modules\Events\Models\EventTicket;
 use Agovena\Modules\Events\Models\EventTicketType;
+use Agovena\Modules\Events\Webhooks\EventsWebhooks;
 use App\Agovena\Notifications\SendsCataloguedMail;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -79,7 +82,9 @@ final class EventService
 
     public function issueFromPaidOrder(Order $order): void
     {
-        $issued = DB::transaction(function () use ($order): int {
+        /** @var array<int, array{count: int, starts_at: CarbonInterface|null}> $perEvent */
+        $perEvent = [];
+        $issued = DB::transaction(function () use ($order, &$perEvent): int {
             $items = OrderItem::query()
                 ->where('order_id', $order->id)
                 ->lockForUpdate()
@@ -126,10 +131,31 @@ final class EventService
                     ]);
                     $issued++;
                 }
+
+                $perEvent[$type->event_id] ??= ['count' => 0, 'starts_at' => null];
+                $perEvent[$type->event_id]['count'] += $needed;
+                $startsAt = $type->performance?->starts_at;
+                if ($startsAt !== null && ($perEvent[$type->event_id]['starts_at'] === null || $startsAt->lt($perEvent[$type->event_id]['starts_at']))) {
+                    $perEvent[$type->event_id]['starts_at'] = $startsAt;
+                }
             }
 
             return $issued;
         });
+
+        foreach ($perEvent as $eventId => $summary) {
+            EventsWebhooks::publish('event_tickets.issued', [
+                'event_id' => $eventId,
+                'event_name' => Event::query()->whereKey($eventId)->value('name'),
+                'ticket_count' => $summary['count'],
+                'starts_at' => $summary['starts_at'],
+                'order_id' => $order->id,
+                'order_number' => $order->number,
+                'customer_id' => $order->customer_id,
+                'customer_name' => $order->customer_name,
+                'customer_email' => $order->customer_email,
+            ]);
+        }
 
         if ($issued > 0) {
             app(SendsCataloguedMail::class)->toOrderCustomer(

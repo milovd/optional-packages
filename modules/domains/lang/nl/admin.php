@@ -45,4 +45,20 @@ return [
         'failed' => 'Mislukt',
         'cancelled' => 'Geannuleerd',
     ],
+    'webhooks' => [
+        'group' => 'Domeinen',
+        'events' => [
+            'domain_registered' => 'Domein geregistreerd',
+            'domain_renewed' => 'Domein verlengd',
+            'domain_registration_failed' => 'Domeinregistratie mislukt',
+            'domain_expiring_soon' => 'Domein verloopt binnenkort',
+        ],
+        'fields' => [
+            'registration_number' => 'Registratie',
+            'domain_name' => 'Domein',
+            'expires_at' => 'Verloopt',
+            'auto_renew' => 'Automatisch verlengen',
+            'days_left' => 'Dagen over',
+        ],
+    ],
 ];

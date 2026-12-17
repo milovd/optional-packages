@@ -6,6 +6,7 @@ namespace Agovena\Modules\Digital;
 
 use Agovena\Modules\Digital\Models\DigitalAsset;
 use Agovena\Modules\Digital\Models\DigitalEntitlement;
+use Agovena\Modules\Digital\Webhooks\DownloadsWebhooks;
 use App\Agovena\Notifications\SendsCataloguedMail;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -71,6 +72,14 @@ final class DigitalDeliveryService
         });
 
         if ($granted > 0) {
+            DownloadsWebhooks::publish('downloads.granted', [
+                'order_id' => $order->id,
+                'order_number' => $order->number,
+                'file_count' => $granted,
+                'customer_id' => $order->customer_id,
+                'customer_name' => $order->customer_name,
+                'customer_email' => $order->customer_email,
+            ]);
             app(SendsCataloguedMail::class)->toOrderCustomer(
                 $order->customer_id,
                 (string) $order->customer_email,

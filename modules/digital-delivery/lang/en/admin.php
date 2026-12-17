@@ -54,4 +54,15 @@ return [
         'step' => 'Add digital keys or codes for fulfillment',
         'step_description' => 'Stock keys or codes for automatic delivery.',
     ],
+    'webhooks' => [
+        'group' => 'Digital delivery',
+        'events' => [
+            'digital_delivery_delivered' => 'Codes delivered',
+            'digital_delivery_awaiting_manual' => 'Codes waiting for staff',
+        ],
+        'fields' => [
+            'delivered_count' => 'Delivered',
+            'pending_count' => 'Waiting',
+        ],
+    ],
 ];

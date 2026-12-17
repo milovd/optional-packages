@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Agovena\Modules\DigitalDelivery;
 
 use Agovena\Modules\DigitalDelivery\Contributions\DigitalDeliveryGettingStartedStep;
+use Agovena\Modules\DigitalDelivery\Webhooks\DigitalDeliveryWebhooks;
 use App\Agovena\Admin\GettingStartedSteps;
 use App\Agovena\Modules\Contracts\Module;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +27,7 @@ final class DigitalDeliveryServiceProvider extends ServiceProvider
         if (class_exists(GettingStartedSteps::class)) {
             app(GettingStartedSteps::class)->register(new DigitalDeliveryGettingStartedStep);
         }
+        DigitalDeliveryWebhooks::register();
     }
 
     public function module(): Module

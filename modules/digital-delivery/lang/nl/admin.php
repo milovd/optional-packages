@@ -54,4 +54,15 @@ return [
         'step' => 'Voeg digitale sleutels of codes toe voor levering',
         'step_description' => 'Beheer sleutels of codes voor automatische levering.',
     ],
+    'webhooks' => [
+        'group' => 'Digitale levering',
+        'events' => [
+            'digital_delivery_delivered' => 'Codes geleverd',
+            'digital_delivery_awaiting_manual' => 'Codes wachten op medewerker',
+        ],
+        'fields' => [
+            'delivered_count' => 'Geleverd',
+            'pending_count' => 'Wachtend',
+        ],
+    ],
 ];

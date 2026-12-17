@@ -64,4 +64,18 @@ return [
         'step' => 'Koppel een provisioner voor hosted diensten',
         'step_description' => 'Automatiseer de levering van hosted diensten.',
     ],
+    'webhooks' => [
+        'group' => 'Diensten',
+        'events' => [
+            'service_provisioned' => 'Dienst geactiveerd',
+            'service_suspended' => 'Dienst geschorst',
+            'service_unsuspended' => 'Dienst weer actief',
+            'service_terminated' => 'Dienst beëindigd',
+            'service_provisioning_failed' => 'Provisioning mislukt',
+            'service_manual_review' => 'Dienst vraagt controle',
+        ],
+        'fields' => [
+            'service_number' => 'Dienst',
+        ],
+    ],
 ];

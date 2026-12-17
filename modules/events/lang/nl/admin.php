@@ -57,4 +57,15 @@ return [
         'checked_in' => 'Ingecheckt',
         'void' => 'Ongeldig',
     ],
+    'webhooks' => [
+        'group' => 'Evenementen en tickets',
+        'events' => [
+            'event_tickets_issued' => 'Tickets verkocht',
+        ],
+        'fields' => [
+            'event_name' => 'Evenement',
+            'ticket_count' => 'Tickets',
+            'starts_at' => 'Begint',
+        ],
+    ],
 ];

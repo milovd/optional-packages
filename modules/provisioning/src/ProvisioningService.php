@@ -7,6 +7,7 @@ namespace Agovena\Modules\Provisioning;
 use Agovena\Modules\Provisioning\Enums\ServiceInstanceStatus;
 use Agovena\Modules\Provisioning\Jobs\ProvisionServiceInstance;
 use Agovena\Modules\Provisioning\Models\ServiceInstance;
+use Agovena\Modules\Provisioning\Webhooks\ProvisioningWebhooks;
 use App\Agovena\Catalog\Options\ProductOptionPricer;
 use App\Agovena\Notifications\SendsCataloguedMail;
 use App\Agovena\Provisioning\Contracts\ChecksProvisioningStock;
@@ -15,7 +16,6 @@ use App\Agovena\Provisioning\Contracts\PollsProvisionedInstances;
 use App\Agovena\Provisioning\Contracts\ProvidesProvisioningCapacityRequirements;
 use App\Agovena\Provisioning\ProvisionerRegistry;
 use App\Agovena\Security\OrderItemRuntimeSecretStore;
-use Agovena\Modules\Provisioning\ServiceInstanceRuntimeSecretStore;
 use App\Events\OrderPreflight;
 use App\Models\Order;
 use App\Models\Product;
@@ -689,6 +689,7 @@ final class ProvisioningService implements PollsProvisionedInstances
             ]);
         }
 
+        $wasSuspended = $instance->status === ServiceInstanceStatus::Suspended;
         $instance->status = ServiceInstanceStatus::Active;
         $instance->activated_at = now();
         $instance->suspended_at = null;
@@ -698,6 +699,7 @@ final class ProvisioningService implements PollsProvisionedInstances
             $instance->external_ref = $externalRef;
         }
         $instance->save();
+        $this->publishWebhook($wasSuspended ? 'service.unsuspended' : 'service.provisioned', $instance);
 
         return $this->notifyLifecycle($instance->fresh() ?? $instance, 'service_activated');
     }
@@ -713,6 +715,7 @@ final class ProvisioningService implements PollsProvisionedInstances
         $instance->status = ServiceInstanceStatus::Suspended;
         $instance->suspended_at = now();
         $instance->save();
+        $this->publishWebhook('service.suspended', $instance);
 
         return $this->notifyLifecycle($instance->fresh() ?? $instance, 'service_suspended');
     }
@@ -728,6 +731,7 @@ final class ProvisioningService implements PollsProvisionedInstances
         $instance->status = ServiceInstanceStatus::Active;
         $instance->suspended_at = null;
         $instance->save();
+        $this->publishWebhook('service.unsuspended', $instance);
 
         return $this->notifyLifecycle($instance->fresh() ?? $instance, 'service_activated');
     }
@@ -743,16 +747,21 @@ final class ProvisioningService implements PollsProvisionedInstances
         $instance->status = ServiceInstanceStatus::Terminated;
         $instance->terminated_at = now();
         $instance->save();
+        $this->publishWebhook('service.terminated', $instance);
 
         return $instance->fresh() ?? $instance;
     }
 
     public function fail(ServiceInstance $instance, string $message): ServiceInstance
     {
+        $wasFailed = $instance->status === ServiceInstanceStatus::Failed;
         $instance->status = ServiceInstanceStatus::Failed;
         $instance->failed_at = now();
         $instance->failure_message = $message;
         $instance->save();
+        if (! $wasFailed) {
+            $this->publishWebhook('service.provisioning_failed', $instance);
+        }
 
         return $instance->fresh() ?? $instance;
     }
@@ -774,6 +783,7 @@ final class ProvisioningService implements PollsProvisionedInstances
         $instance->failed_at = now();
         $instance->failure_message = $message;
         $instance->save();
+        $this->publishWebhook('service.manual_review', $instance);
 
         return $instance->fresh() ?? $instance;
     }
@@ -822,5 +832,10 @@ final class ProvisioningService implements PollsProvisionedInstances
         );
 
         return $instance;
+    }
+
+    private function publishWebhook(string $event, ServiceInstance $instance): void
+    {
+        ProvisioningWebhooks::publish($event, ProvisioningWebhooks::payload($instance));
     }
 }

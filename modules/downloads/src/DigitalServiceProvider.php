@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Agovena\Modules\Digital;
 
 use Agovena\Modules\Digital\Contributions\DownloadsGettingStartedStep;
+use Agovena\Modules\Digital\Webhooks\DownloadsWebhooks;
 use App\Agovena\Admin\GettingStartedSteps;
 use App\Agovena\Modules\Contracts\Module;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +27,7 @@ final class DigitalServiceProvider extends ServiceProvider
         if (class_exists(GettingStartedSteps::class)) {
             app(GettingStartedSteps::class)->register(new DownloadsGettingStartedStep);
         }
+        DownloadsWebhooks::register();
     }
 
     public function module(): Module

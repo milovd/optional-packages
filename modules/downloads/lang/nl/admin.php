@@ -23,4 +23,13 @@ return [
         'step' => 'Upload een downloadbaar bestand',
         'step_description' => 'Bereid een bestand voor digitale producten voor.',
     ],
+    'webhooks' => [
+        'group' => 'Digitale levering',
+        'events' => [
+            'downloads_granted' => 'Downloads beschikbaar',
+        ],
+        'fields' => [
+            'file_count' => 'Bestanden',
+        ],
+    ],
 ];
