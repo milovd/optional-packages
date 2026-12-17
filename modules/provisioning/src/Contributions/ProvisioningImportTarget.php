@@ -12,14 +12,17 @@ use App\Agovena\Imports\ImportReferences;
 use App\Agovena\Modules\ModuleManager;
 use App\Agovena\Recurring\Models\Subscription;
 use App\Agovena\Security\SensitiveDataRedactor;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
+use Throwable;
 
 /**
  * Imports service instances from another platform and rolls them back. An imported service
- * keeps its source status and remote reference but is never provisioned by the import, and
- * only a pending service without any lifecycle history can be rolled back.
+ * keeps its source status, lifecycle dates and remote reference but is never provisioned by the
+ * import, and only a pending service without any lifecycle history can be rolled back through
+ * this target. ProvisioningSourceImportTarget adds the rollback of a whole platform import.
  */
 final class ProvisioningImportTarget implements ImportTarget
 {
@@ -74,6 +77,8 @@ final class ProvisioningImportTarget implements ImportTarget
                 throw new InvalidArgumentException('Imported service instance number already exists.');
             }
 
+            $dates = $this->lifecycleDates($candidate);
+
             $service = ServiceInstance::query()->create([
                 'number' => $number,
                 'order_id' => $order?->id,
@@ -90,9 +95,36 @@ final class ProvisioningImportTarget implements ImportTarget
                     $references->jsonObject($candidate->payload['meta_json'] ?? null, 'Service metadata'),
                 ),
             ]);
+            if ($dates !== []) {
+                $service->forceFill($dates)->saveQuietly();
+            }
 
             return [ServiceInstance::class, (int) $service->getKey()];
         });
+    }
+
+    /**
+     * Optional lifecycle dates from the source (an import from another platform keeps when a
+     * service was created, activated, suspended or terminated).
+     *
+     * @return array<string, Carbon>
+     */
+    private function lifecycleDates(ImportCandidate $candidate): array
+    {
+        $dates = [];
+        foreach (['created_at', 'activated_at', 'suspended_at', 'terminated_at'] as $column) {
+            $value = trim((string) ($candidate->payload[$column] ?? ''));
+            if ($value === '') {
+                continue;
+            }
+            try {
+                $dates[$column] = Carbon::parse($value);
+            } catch (Throwable) {
+                throw new InvalidArgumentException('Service instance date is invalid.');
+            }
+        }
+
+        return $dates;
     }
 
     public function rollsBack(string $modelType): bool

@@ -8,10 +8,12 @@ use Agovena\Modules\Provisioning\Console\RecoverPlanChangeCompensationsCommand;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningActiveServiceCount;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningGettingStartedStep;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningImportTarget;
+use Agovena\Modules\Provisioning\Contributions\ProvisioningSourceImportTarget;
 use Agovena\Modules\Provisioning\Contributions\ProvisioningSubscriptionServices;
 use Agovena\Modules\Provisioning\Webhooks\ProvisioningWebhooks;
 use App\Agovena\Admin\ActiveServiceCounts;
 use App\Agovena\Admin\GettingStartedSteps;
+use App\Agovena\Imports\Contracts\RollsBackSourceImports;
 use App\Agovena\Imports\ImportTargets;
 use App\Agovena\Modules\Contracts\Module;
 use App\Agovena\Provisioning\Contracts\PollsProvisionedInstances;
@@ -50,7 +52,10 @@ final class ProvisioningServiceProvider extends ServiceProvider
             app(SubscriptionResources::class)->register(new ProvisioningSubscriptionServices);
         }
         if (class_exists(ImportTargets::class)) {
-            app(ImportTargets::class)->register(new ProvisioningImportTarget);
+            // A Core that imports from other platforms can also roll back what such an import created.
+            app(ImportTargets::class)->register(interface_exists(RollsBackSourceImports::class)
+                ? new ProvisioningSourceImportTarget
+                : new ProvisioningImportTarget);
         }
         ProvisioningWebhooks::register();
         $this->commands([RecoverPlanChangeCompensationsCommand::class]);
