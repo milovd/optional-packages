@@ -1,7 +1,7 @@
 {
     "id": "stripe",
     "name": "Stripe",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "logo": "resources/images/logo.png",
     "description": "Payment Extension for Stripe Checkout, provider-discovered payment methods, signed webhooks, refunds, and off-session charges.",
     "author": "Agovena",

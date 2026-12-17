@@ -19,7 +19,7 @@ IMAGE_PACKAGES = {
     "extensions/payments/mollie": ("mollie", "1.0.4"),
     "extensions/payments/paddle": ("paddle", "1.0.3"),
     "extensions/payments/paypal": ("paypal", "1.0.3"),
-    "extensions/payments/stripe": ("stripe", "1.0.2"),
+    "extensions/payments/stripe": ("stripe", "1.0.3"),
     "extensions/payments/tebex": ("tebex", "1.0.2"),
     "extensions/shipping/postnl": ("postnl", "1.0.2"),
     "extensions/provisioning/convoy": ("convoy", "1.0.3"),

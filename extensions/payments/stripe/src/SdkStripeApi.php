@@ -14,9 +14,19 @@ use Throwable;
 
 /**
  * Official Stripe PHP SDK adapter. SDK types stay inside this class.
+ *
+ * Core ships the SDK, and every stripe-php major pins a newer Stripe API version (17: basil,
+ * 23: endive) with breaking request changes; endive removed `payment_method_types` from the
+ * Checkout Session create parameters this Extension sends. The adapter therefore sends its own
+ * API version, so a Core SDK update does not change what the Extension sends or receives.
+ * Moving to a newer API version is a deliberate change of this Extension, together with the
+ * payload changes it needs.
  */
 final class SdkStripeApi implements StripeApi
 {
+    /** Stripe API version this Extension's requests and response mapping are written for. */
+    public const API_VERSION = '2025-03-31.basil';
+
     public function __construct(
         private readonly string $secretKey,
     ) {}
@@ -97,6 +107,7 @@ final class SdkStripeApi implements StripeApi
         try {
             $client = new StripeClient([
                 'api_key' => $this->secretKey,
+                'stripe_version' => self::API_VERSION,
                 'max_network_retries' => 0,
             ]);
             $opts = [];

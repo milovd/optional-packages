@@ -18,6 +18,10 @@ POST https://shop.example.com/webhooks/payments/stripe
 
 Never commit real values or place them in screenshots, logs, tickets, or chat. Enter sensitive provider credentials only through the protected Admin Extension settings. Generic environment overrides intentionally do not bypass encrypted sensitive settings.
 
+## Stripe API version
+
+Every request sends `Stripe-Version: 2025-03-31.basil` (`SdkStripeApi::API_VERSION`). Core ships `stripe/stripe-php`, and each SDK major pins a newer API version with breaking request changes; the Extension pins its own so a Core SDK update does not change its payloads. Webhook payloads follow the API version of the webhook endpoint in the Stripe Dashboard, not this setting.
+
 ## Webhooks
 
 Stripe signs events with `Stripe-Signature`. The Extension verifies the raw request body with the official Stripe PHP SDK before mapping it into Core's `HandlePaymentWebhook` pipeline. Return URLs are UX only and do not mark an order paid.
