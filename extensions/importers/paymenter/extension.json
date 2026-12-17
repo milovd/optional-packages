@@ -1,0 +1,20 @@
+{
+    "id": "paymenter-importer",
+    "name": "Paymenter importer",
+    "version": "1.0.0",
+    "logo": "resources/images/logo.png",
+    "description": "Moves customers, catalog, orders, invoices, balances, services and tickets from a Paymenter database to Agovena, read-only, with a dry-run and rollback.",
+    "author": "Agovena",
+    "category": "importer",
+    "production_ready": false,
+    "agovena": ">=0.0.4 <0.1.0",
+    "provider": "Agovena\\Extensions\\PaymenterImporter\\PaymenterImporterServiceProvider",
+    "dependencies": [],
+    "module_dependencies": [],
+    "autoload": {
+        "psr-4": {
+            "Agovena\\Extensions\\PaymenterImporter\\": "src/"
+        }
+    },
+    "settings": []
+}
