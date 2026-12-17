@@ -6,6 +6,7 @@ namespace Agovena\Modules\Domains;
 
 use Agovena\Modules\Domains\Console\DetectExpiringDomainsCommand;
 use Agovena\Modules\Domains\Console\RefreshDomainRegistrationsCommand;
+use Agovena\Modules\Domains\Contributions\DomainsSourceImportTarget;
 use Agovena\Modules\Domains\ProductProviders\DomainDnsProviderProductSource;
 use Agovena\Modules\Domains\ProductProviders\DomainRegistrarProductSource;
 use Agovena\Modules\Domains\Providers\DemoDnsProvider;
@@ -13,6 +14,8 @@ use Agovena\Modules\Domains\Providers\DemoDomainRegistrar;
 use Agovena\Modules\Domains\Webhooks\DomainsWebhooks;
 use App\Agovena\Catalog\Capabilities\ProductProviderRegistry;
 use App\Agovena\Extensions\RuntimeRegistry;
+use App\Agovena\Imports\Contracts\RollsBackSourceImports;
+use App\Agovena\Imports\ImportTargets;
 use App\Agovena\Modules\Contracts\Module;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
@@ -46,6 +49,10 @@ final class DomainsServiceProvider extends ServiceProvider
             $productProviders = app(ProductProviderRegistry::class);
             $productProviders->register(app(DomainRegistrarProductSource::class));
             $productProviders->register(app(DomainDnsProviderProductSource::class));
+        }
+        // Cores that import from other platforms (0.1.0 and later) hand imported domains to this Module.
+        if (class_exists(ImportTargets::class) && interface_exists(RollsBackSourceImports::class)) {
+            app(ImportTargets::class)->register(new DomainsSourceImportTarget);
         }
         DomainsWebhooks::register();
         $this->commands([RefreshDomainRegistrationsCommand::class, DetectExpiringDomainsCommand::class]);

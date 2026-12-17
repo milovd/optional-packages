@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_PACKAGES = {
     "modules/digital-delivery": ("digital-delivery", "1.2.0"),
-    "modules/domains": ("domains", "1.3.0"),
+    "modules/domains": ("domains", "1.4.0"),
     "modules/downloads": ("downloads", "1.2.0"),
     "modules/events": ("events", "1.2.0"),
     "modules/provisioning": ("provisioning", "1.3.0"),
