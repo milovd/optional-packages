@@ -1,0 +1,20 @@
+{
+    "id": "whmcs-importer",
+    "name": "WHMCS importer",
+    "version": "1.0.0",
+    "logo": "resources/images/logo.png",
+    "description": "Moves clients, products, orders, invoices, balances, services, domains and tickets from a WHMCS database to Agovena, read-only, with a dry-run and rollback. Not yet tested against a real WHMCS installation.",
+    "author": "Agovena",
+    "category": "importer",
+    "production_ready": false,
+    "agovena": ">=0.0.4 <0.1.0",
+    "provider": "Agovena\\Extensions\\WhmcsImporter\\WhmcsImporterServiceProvider",
+    "dependencies": [],
+    "module_dependencies": [],
+    "autoload": {
+        "psr-4": {
+            "Agovena\\Extensions\\WhmcsImporter\\": "src/"
+        }
+    },
+    "settings": []
+}

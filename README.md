@@ -7,7 +7,7 @@ This repository contains first-party packages that add optional commerce capabil
 ## Packages
 
 - **Modules** add capabilities such as downloads, digital delivery, domains, events and provisioning.
-- **Extensions** connect providers for payments, domains, provisioning and shipping, and import stores from other platforms (Paymenter).
+- **Extensions** connect providers for payments, domains, provisioning and shipping, and import stores from other platforms (Paymenter, WHMCS).
 
 Each package declares its identity and contract in a `module.json` or `extension.json` manifest. A package may declare `"logo": "resources/images/logo.png"` for a bundled package mark. This optional field is presentation metadata, not a package ID, dependency, provider, installation source or permission.
 
