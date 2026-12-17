@@ -11,8 +11,9 @@
             <p class="store-provider-checkout__message store-note" role="alert">{{ __('paddle::messages.checkout.javascript_required') }}</p>
         </noscript>
         @push('scripts')
-            <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-            <script>
+            {{-- The nonce works on every Core release: Core 0.1.0 and later send it in the Content-Security-Policy, older Core prints an empty one. --}}
+            <script src="https://cdn.paddle.com/paddle/v2/paddle.js" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"></script>
+            <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
                 document.addEventListener('DOMContentLoaded', function () {
                     @if ($sandbox)
                         Paddle.Environment.set('sandbox');

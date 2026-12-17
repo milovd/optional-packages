@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Agovena\Extensions\PayPal;
 
 use App\Agovena\Orders\StorefrontOrderAccess;
+use App\Agovena\Security\ContentSecurityPolicy;
 use App\Agovena\Theme\ThemeManager;
 use App\Enums\PaymentStatus;
 use App\Models\PaymentAttempt;
@@ -57,9 +58,21 @@ final class PayPalCheckoutPage extends Component
         }
     }
 
+    /**
+     * Origins the PayPal JS SDK loads its scripts, buttons frame and API calls from. Core 0.1.0
+     * and later take them for this response only; older Core has no such hook.
+     */
+    private const CONTENT_SECURITY_POLICY = [
+        'script-src' => ['https://*.paypal.com', 'https://*.paypalobjects.com'],
+        'connect-src' => ['https://*.paypal.com', 'https://*.paypalobjects.com'],
+        'frame-src' => ['https://*.paypal.com'],
+        'img-src' => ['https://*.paypal.com', 'https://*.paypalobjects.com'],
+    ];
+
     public function render(ThemeManager $themes)
     {
         $theme = $themes->active();
+        $this->allowPayPalOrigins();
 
         return view('paypal::checkout', [
             'theme' => $theme,
@@ -73,6 +86,18 @@ final class PayPalCheckoutPage extends Component
             'title' => __('paypal::messages.checkout.title'),
             'theme' => $theme,
         ]);
+    }
+
+    private function allowPayPalOrigins(): void
+    {
+        if ($this->clientId === null || $this->orderId === null || ! class_exists(ContentSecurityPolicy::class)) {
+            return;
+        }
+
+        $policy = app(ContentSecurityPolicy::class);
+        foreach (self::CONTENT_SECURITY_POLICY as $directive => $sources) {
+            $policy->allow($directive, ...$sources);
+        }
     }
 
     private function validOrderId(mixed $value): ?string

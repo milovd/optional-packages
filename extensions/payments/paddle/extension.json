@@ -1,7 +1,7 @@
 {
     "id": "paddle",
     "name": "Paddle",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "logo": "resources/images/logo.png",
     "description": "First-party Paddle Billing gateway for hosted checkout, signed webhooks, and refunds.",
     "author": "Agovena",

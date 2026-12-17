@@ -12,8 +12,9 @@
             <p class="store-provider-checkout__message store-note" role="alert">{{ __('paypal::messages.checkout.javascript_required') }}</p>
         </noscript>
         @push('scripts')
-            <script src="https://www.paypal.com/sdk/js?client-id={{ rawurlencode($clientId) }}&currency={{ rawurlencode($currency) }}&intent=capture&components=buttons&commit=true"></script>
-            <script>
+            {{-- The nonce works on every Core release: Core 0.1.0 and later send it in the Content-Security-Policy, older Core prints an empty one. data-csp-nonce lets the SDK style its own elements. --}}
+            <script src="https://www.paypal.com/sdk/js?client-id={{ rawurlencode($clientId) }}&currency={{ rawurlencode($currency) }}&intent=capture&components=buttons&commit=true" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" data-csp-nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"></script>
+            <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
                 document.addEventListener('DOMContentLoaded', function () {
                     const orderId = @json($orderId);
                     const returnUrl = @json($returnUrl);
