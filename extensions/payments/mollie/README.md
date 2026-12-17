@@ -25,6 +25,10 @@ Extension, not separate Extensions.
 - Customer/mandate ids live in Extension table `mollie_mandates`.
 - Core and Modules must not import `Mollie\Api\*` or this namespace except via
   the generic payment contracts.
+- Core ships `mollie/mollie-api-php`. `SdkMollieApi` runs on SDK 3 and 4: version 4
+  returns enums for statuses and types and leaves omitted fields uninitialized, so the
+  adapter reads them through one helper and `??`. Core's adapter tests run it against a
+  mocked Guzzle transport on whichever SDK Core installs.
 
 ## Recurring
 

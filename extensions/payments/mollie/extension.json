@@ -1,7 +1,7 @@
 {
     "id": "mollie",
     "name": "Mollie",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "logo": "resources/images/logo.png",
     "description": "Payment Extension for Mollie hosted checkout, webhooks, refunds, and status sync.",
     "author": "Agovena",

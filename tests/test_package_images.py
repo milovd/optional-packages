@@ -16,7 +16,7 @@ IMAGE_PACKAGES = {
     "modules/provisioning": ("provisioning", "1.1.6"),
     "extensions/domains/cloudflare-domain": ("cloudflare-domain", "1.0.2"),
     "extensions/domains/namecheap-domain": ("namecheap-domain", "1.0.2"),
-    "extensions/payments/mollie": ("mollie", "1.0.3"),
+    "extensions/payments/mollie": ("mollie", "1.0.4"),
     "extensions/payments/paddle": ("paddle", "1.0.3"),
     "extensions/payments/paypal": ("paypal", "1.0.3"),
     "extensions/payments/stripe": ("stripe", "1.0.2"),
