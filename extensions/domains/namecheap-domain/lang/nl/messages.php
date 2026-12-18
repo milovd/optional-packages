@@ -11,7 +11,7 @@ return [
         'client_ip' => 'Toegestane client-IP',
         'client_ip_help' => 'Het publieke IPv4-adres van deze server, toegestaan in de Namecheap API-instellingen. Namecheap accepteert alleen IPv4.',
         'sandbox' => 'Namecheap-sandbox gebruiken',
-        'sandbox_help' => 'Gebruik de Namecheap-sandbox totdat een echte providerflow is goedgekeurd.',
+        'sandbox_help' => 'Stuurt verzoeken naar api.sandbox.namecheap.com, voor een Namecheap-sandboxaccount. Zet uit voor echte registraties.',
     ],
     'health' => [
         'ok' => 'Namecheap accepteerde de inloggegevens en beantwoordde een beschikbaarheidscontrole.',

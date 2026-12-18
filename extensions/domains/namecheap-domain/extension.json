@@ -1,7 +1,7 @@
 {
     "id": "namecheap-domain",
     "name": "Namecheap Domains",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "logo": "resources/images/logo.png",
     "description": "Namecheap domain availability, registration and renewal management in one provider integration.",
     "author": "Agovena",

@@ -11,7 +11,7 @@ return [
         'client_ip' => 'Allowlisted client IP',
         'client_ip_help' => 'The public IPv4 address of this server, allowlisted in the Namecheap API settings. Namecheap accepts IPv4 only.',
         'sandbox' => 'Use Namecheap sandbox',
-        'sandbox_help' => 'Use the Namecheap sandbox endpoint until a real provider flow is approved.',
+        'sandbox_help' => 'Sends requests to api.sandbox.namecheap.com, for a Namecheap sandbox account. Turn off for live registrations.',
     ],
     'health' => [
         'ok' => 'Namecheap accepted the credentials and answered an availability check.',
