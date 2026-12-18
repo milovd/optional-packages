@@ -22,7 +22,7 @@ IMAGE_PACKAGES = {
     "extensions/payments/stripe": ("stripe", "1.0.3"),
     "extensions/payments/tebex": ("tebex", "1.0.3"),
     "extensions/shipping/postnl": ("postnl", "1.0.3"),
-    "extensions/importers/paymenter": ("paymenter-importer", "1.0.0"),
+    "extensions/importers/paymenter": ("paymenter-importer", "1.0.1"),
     "extensions/importers/whmcs": ("whmcs-importer", "1.0.0"),
     "extensions/provisioning/convoy": ("convoy", "1.0.4"),
     "extensions/provisioning/cpanel": ("cpanel", "1.0.4"),
