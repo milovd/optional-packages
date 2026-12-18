@@ -5,7 +5,7 @@
     "logo": "resources/images/logo.png",
     "description": "Generic service instances for provisionable products. Provider adapters belong in Extensions.",
     "author": "Agovena",
-    "agovena": ">=0.0.1 <0.1.0",
+    "agovena": ">=0.0.1 <0.2.0",
     "group": "recurring",
   "provider": "Agovena\\Modules\\Provisioning\\ProvisioningServiceProvider",
     "dependencies": []

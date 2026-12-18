@@ -5,7 +5,7 @@
     "logo": "resources/images/logo.png",
     "description": "Timed admission for theatre, concerts, workshops, and conferences. Ticket products issue unique tickets after payment.",
     "author": "Agovena",
-    "agovena": ">=0.0.1 <0.1.0",
+    "agovena": ">=0.0.1 <0.2.0",
     "group": "experiences",
     "provider": "Agovena\\Modules\\Events\\EventsServiceProvider",
     "dependencies": []

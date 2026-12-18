@@ -7,7 +7,7 @@
     "author": "Agovena",
     "category": "importer",
     "production_ready": false,
-    "agovena": ">=0.0.4 <0.1.0",
+    "agovena": ">=0.0.4 <0.2.0",
     "provider": "Agovena\\Extensions\\PaymenterImporter\\PaymenterImporterServiceProvider",
     "dependencies": [],
     "module_dependencies": [],

@@ -7,7 +7,7 @@
     "author": "Agovena",
     "category": "payment_gateway",
     "production_ready": true,
-    "agovena": ">=0.0.1 <0.1.0",
+    "agovena": ">=0.0.1 <0.2.0",
     "provider": "Agovena\\Extensions\\Paddle\\PaddleServiceProvider",
     "dependencies": [],
     "settings": [

@@ -15,6 +15,26 @@ import version_bumps  # noqa: E402
 
 MANIFESTS = sorted([*ROOT.glob("modules/**/module.json"), *ROOT.glob("extensions/**/extension.json")])
 REQUIRED = ("id", "name", "version", "description", "author", "agovena", "provider")
+# The Core release these packages are released for, and the Core release before it.
+CORE_RELEASE = "0.1.0"
+PREVIOUS_CORE = "0.0.4"
+
+
+def accepts(constraint: str, version: str) -> bool:
+    """Whether a manifest's `agovena` range (comparators, `||` alternatives) accepts a Core version."""
+
+    def parse(text: str) -> tuple[int, ...]:
+        return tuple(int(part) for part in text.lstrip("v").split("."))
+
+    if constraint.strip() in ("", "*"):
+        return True
+    core = parse(version)
+    checks = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b, "=": lambda a, b: a == b}
+    for alternative in constraint.split("||"):
+        terms = re.findall(r"(>=|<=|>|<|=)?\s*(v?\d+\.\d+\.\d+)", alternative)
+        if terms and all(checks[op or "="](core, parse(ver)) for op, ver in terms):
+            return True
+    return False
 
 
 class ManifestTest(unittest.TestCase):
@@ -40,6 +60,23 @@ class ManifestTest(unittest.TestCase):
             with self.subTest(manifest=path.relative_to(ROOT).as_posix()):
                 constraint = json.loads(path.read_text(encoding="utf-8"))["agovena"]
                 self.assertNotRegex(constraint, r"\^0\.0\.")
+
+    def test_every_package_runs_on_the_core_releases_it_ships_for(self) -> None:
+        # A packages release is published before the Core release it belongs to, so stores on the
+        # previous Core get it first (PREVIOUS_CORE), and the new Core must accept it (CORE_RELEASE).
+        for path in MANIFESTS:
+            constraint = json.loads(path.read_text(encoding="utf-8"))["agovena"]
+            for core in (PREVIOUS_CORE, CORE_RELEASE):
+                with self.subTest(manifest=path.relative_to(ROOT).as_posix(), core=core):
+                    self.assertTrue(accepts(constraint, core), f"'{constraint}' does not accept Core {core}")
+
+    def test_constraint_reader(self) -> None:
+        self.assertTrue(accepts(">=0.0.1 <0.2.0", "0.1.0"))
+        self.assertFalse(accepts(">=0.0.1 <0.1.0", "0.1.0"))
+        self.assertTrue(accepts(">=0.0.4, <0.2.0", "0.0.4"))
+        self.assertFalse(accepts(">=0.1.0 <0.2.0", "0.0.4"))
+        self.assertTrue(accepts(">=0.2.0 || >=0.0.1 <0.1.0", "0.0.9"))
+        self.assertTrue(accepts("*", "0.1.0"))
 
     def test_ids_are_unique_and_kind_matches_folder(self) -> None:
         seen = {}

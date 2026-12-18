@@ -17,7 +17,7 @@ A package owns its own views, translations and migrations. Views live in `resour
 
 ## Versioning
 
-Bump a package's `version` whenever its shipped files change; installed packages only change when they are updated. The `agovena` field declares the Core versions the package runs on. While Core is `0.x`, Core patch releases keep packages working and minor releases may not, so declare a range such as `>=0.0.1 <0.1.0` rather than a caret constraint. Core can also require a minimum version of a first-party package; see the Core `CONTRIBUTING.md`.
+Bump a package's `version` whenever its shipped files change; installed packages only change when they are updated. The `agovena` field declares the Core versions the package runs on. While Core is `0.x`, Core patch releases keep packages working and minor releases may not, so declare a range up to the next Core minor release, such as `>=0.1.0 <0.2.0`, rather than a caret constraint. When a Core minor release is published, every package that still runs on it widens its range and bumps its version in the same packages release. Core can also require a minimum version of a first-party package; see the Core `CONTRIBUTING.md`.
 
 ## Using the packages
 
