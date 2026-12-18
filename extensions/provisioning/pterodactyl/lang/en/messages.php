@@ -84,6 +84,9 @@ return [
     'errors' => [
         'not_configured' => 'Pterodactyl is not configured.',
         'invalid_mapping' => 'This product is missing a location, nest, or egg.',
+        'invalid_panel_url' => 'The panel URL is not accepted. Use the public address of the panel, with HTTPS outside a local install.',
+        'tls_required' => 'TLS verification can only be turned off on a local or testing install.',
+        'incomplete_server' => 'This panel connection needs a panel URL, an application API key and a numeric user ID.',
         'create_failed' => 'The panel could not create the server.',
         'invalid_egg' => 'The configured nest or egg was rejected by the panel.',
         'quota' => 'The panel rejected the requested resources.',

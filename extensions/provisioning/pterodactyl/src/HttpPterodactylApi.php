@@ -647,7 +647,7 @@ final class HttpPterodactylApi implements PterodactylApi
         $timeout = max(1, (int) $this->setting('timeout', 15));
         $verify = filter_var($this->setting('verify_tls', true), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if ($verify === null) {
-            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.tls_required');
         }
         $options = ['verify' => $verify, 'allow_redirects' => false];
         try {
@@ -656,7 +656,7 @@ final class HttpPterodactylApi implements PterodactylApi
                 $options['curl'] = [CURLOPT_RESOLVE => [$this->pinnedHost($baseUrl)]];
             }
         } catch (ValidationException) {
-            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.tls_required');
         }
 
         try {
@@ -688,7 +688,7 @@ final class HttpPterodactylApi implements PterodactylApi
         try {
             $baseUrl = $this->urlValidator->validate(PterodactylPanelUrl::normalize($this->panelUrl()));
         } catch (ValidationException) {
-            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_mapping');
+            throw PterodactylProviderException::failed('pterodactyl::messages.errors.invalid_panel_url');
         }
 
         return rtrim($baseUrl, '/');

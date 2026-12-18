@@ -63,13 +63,13 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
     public function testServer(array $settings): HealthResult
     {
         if (! $this->hasRequiredServerSettings($settings, ['panel_url', 'application_api_key', 'user_id'])) {
-            return HealthResult::fail('pterodactyl::messages.errors.invalid_mapping');
+            return HealthResult::fail('pterodactyl::messages.errors.incomplete_server');
         }
 
         try {
             PterodactylPanelUrl::normalize($settings['panel_url']);
             if ($this->positiveInteger($settings['user_id']) === null) {
-                return HealthResult::fail('pterodactyl::messages.errors.invalid_mapping');
+                return HealthResult::fail('pterodactyl::messages.errors.incomplete_server');
             }
             $panelVersion = strtolower(trim((string) ($settings['panel_version'] ?? '')));
             if (! in_array($panelVersion, ['', HttpPterodactylApi::PANEL_VERSION_AUTO, HttpPterodactylApi::PANEL_VERSION_V1, HttpPterodactylApi::PANEL_VERSION_V2], true)) {
@@ -432,7 +432,7 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
         $connection = $context->serverSettings ?? [];
         if ($context->serverSettingsRequired && ! $this->hasRequiredServerSettings($connection, ['panel_url', 'application_api_key', 'user_id'])) {
             throw ValidationException::withMessages([
-                'cart' => __('pterodactyl::messages.errors.invalid_mapping'),
+                'cart' => __('pterodactyl::messages.errors.incomplete_server'),
             ]);
         }
 
@@ -485,7 +485,7 @@ final class PterodactylProvisioner implements ChecksProvisioningStock, ChecksPro
         $connection = $context->serverSettings ?? [];
         if ($context->serverSettingsRequired && ! $this->hasRequiredServerSettings($connection, ['panel_url', 'application_api_key', 'user_id'])) {
             throw ValidationException::withMessages([
-                'cart' => __('pterodactyl::messages.errors.invalid_mapping'),
+                'cart' => __('pterodactyl::messages.errors.incomplete_server'),
             ]);
         }
 

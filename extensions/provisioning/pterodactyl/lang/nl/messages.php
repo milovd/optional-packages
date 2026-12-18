@@ -84,6 +84,9 @@ return [
     'errors' => [
         'not_configured' => 'Pterodactyl is niet geconfigureerd.',
         'invalid_mapping' => 'Dit product mist een locatie, nest of egg.',
+        'invalid_panel_url' => 'De panel-URL wordt niet aanvaard. Gebruik het publieke adres van het panel, met HTTPS buiten een lokale installatie.',
+        'tls_required' => 'TLS-verificatie kan alleen uit op een lokale of testinstallatie.',
+        'incomplete_server' => 'Deze panelverbinding heeft een panel-URL, een application API key en een numerieke user ID nodig.',
         'create_failed' => 'Het panel kon de server niet aanmaken.',
         'invalid_egg' => 'Het geconfigureerde nest of egg werd geweigerd door het panel.',
         'quota' => 'Het panel weigerde de gevraagde resources.',
