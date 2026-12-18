@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Agovena\Modules\Domains;
 
+use Agovena\Modules\Domains\Catalog\DomainNameOption;
 use Agovena\Modules\Domains\Console\DetectExpiringDomainsCommand;
 use Agovena\Modules\Domains\Console\RefreshDomainRegistrationsCommand;
 use Agovena\Modules\Domains\Contributions\DomainsSourceImportTarget;
@@ -17,11 +18,14 @@ use App\Agovena\Extensions\RuntimeRegistry;
 use App\Agovena\Imports\Contracts\RollsBackSourceImports;
 use App\Agovena\Imports\ImportTargets;
 use App\Agovena\Modules\Contracts\Module;
+use App\Models\ProductCapability;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 final class DomainsServiceProvider extends ServiceProvider
 {
+    private const OPTION_LISTENER = 'agovena.domains.domain-name-option-listener';
+
     public function register(): void
     {
         $this->app->singleton(DomainRegistrarRegistry::class);
@@ -35,6 +39,7 @@ final class DomainsServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'domains');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'domains');
+        $this->keepDomainNameOption();
         $registrars = app(DomainRegistrarRegistry::class);
         $dnsProviders = app(DomainDnsProviderRegistry::class);
         if (! $this->app->environment('production')) {
@@ -71,5 +76,24 @@ final class DomainsServiceProvider extends ServiceProvider
     public function module(): Module
     {
         return $this->app->make(DomainsModule::class);
+    }
+
+    /**
+     * A domain product made or saved in the Admin gets its "domain_name" purchase option, so the
+     * domain search can put the chosen name in the cart. Registered once per application: the
+     * Module can boot again after a package change.
+     */
+    private function keepDomainNameOption(): void
+    {
+        if ($this->app->bound(self::OPTION_LISTENER)) {
+            return;
+        }
+        $this->app->instance(self::OPTION_LISTENER, true);
+
+        ProductCapability::saved(static function (ProductCapability $capability): void {
+            if ($capability->capability === 'domain_registration') {
+                app(DomainNameOption::class)->ensureFor((int) $capability->product_id);
+            }
+        });
     }
 }
