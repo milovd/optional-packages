@@ -18,7 +18,7 @@ return [
     'alternatives' => 'Available alternatives',
     'select' => 'Select domain',
     'continue' => 'Continue',
-    'checkout_note' => 'Registration and DNS management are completed after successful demo payment.',
+    'checkout_note' => 'Registration and DNS management start as soon as the payment is complete.',
     'demo_note' => 'Demo mode: no real registrar, DNS or payment provider is contacted.',
     'no_alternatives' => 'No available alternatives were found for this search.',
     'added_to_checkout' => 'Domain selected. Continue with checkout.',

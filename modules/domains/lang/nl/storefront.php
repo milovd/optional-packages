@@ -18,7 +18,7 @@ return [
     'alternatives' => 'Beschikbare alternatieven',
     'select' => 'Domein selecteren',
     'continue' => 'Doorgaan',
-    'checkout_note' => 'Registratie en DNS-beheer worden uitgevoerd na een geslaagde demobetaling.',
+    'checkout_note' => 'Registratie en DNS-beheer starten zodra de betaling rond is.',
     'demo_note' => 'Demomodus: er wordt geen echte registrar-, DNS- of betaalprovider aangeroepen.',
     'no_alternatives' => 'Er zijn geen beschikbare alternatieven gevonden voor deze zoekopdracht.',
     'added_to_checkout' => 'Domein geselecteerd. Ga verder naar checkout.',
